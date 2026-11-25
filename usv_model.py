@@ -410,11 +410,27 @@ def simulate(
     """
     Simula la postura y velocidades del USV PlaDyPos.
 
-    Devuelve:
-      t     : vector de tiempo
-      state : matriz con columnas [x, y, psi, u, v, r] (y sigma, gamma si el governor esta activo)
+    Si el estado incluye el tiempo virtual sigma (state0.size >= 7), integra
+    hasta que sigma alcanza t_final para que siempre complete el 100% de la
+    trayectoria de referencia aunque el gobernador reduzca gamma cerca de obstaculos.
     """
-    t_eval = np.linspace(0.0, t_final, int(round(t_final / dt)) + 1)
+    state0 = np.asarray(state0, dtype=float)
+    has_virtual_time = state0.size >= 7
+
+    if has_virtual_time:
+        t_max = float(t_final) * 1.65
+        t_eval = np.arange(0.0, t_max + 0.5 * dt, dt)
+
+        def sigma_reached_end(t, x):
+            return float(x[6]) - float(t_final)
+
+        sigma_reached_end.terminal = True
+        sigma_reached_end.direction = 1.0
+        events = sigma_reached_end
+    else:
+        t_max = float(t_final)
+        t_eval = np.linspace(0.0, t_max, int(round(t_max / dt)) + 1)
+        events = None
 
     sol = solve_ivp(
         fun=lambda t, x: vessel_rhs(
@@ -425,9 +441,10 @@ def simulate(
             params,
             reference_governor_fun,
         ),
-        t_span=(0.0, t_final),
+        t_span=(0.0, t_max),
         y0=state0,
         t_eval=t_eval,
+        events=events,
         rtol=rtol,
         atol=atol,
     )

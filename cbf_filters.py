@@ -4,9 +4,9 @@ from controllers import TRACKING_LOOKAHEAD, lookahead_point_from_state
 from usv_model import PARAMS, allocate_thrusters
 
 
-CBF_ALPHA_1 = 1.5
-CBF_ALPHA_2 = 1.5
-CBF_MARGIN = 1.50
+CBF_ALPHA_1 = 2.0
+CBF_ALPHA_2 = 2.0
+CBF_MARGIN = 0.21
 CBF_BARRIER_CIRCLE = "circle"
 CBF_BARRIER_ELLIPSE = "ellipse"
 CBF_BARRIER_COLLISION_CONE = "collision_cone"

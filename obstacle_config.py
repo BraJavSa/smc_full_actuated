@@ -11,19 +11,22 @@ class CircularObstacle:
     name: str = ""
 
 
+# Obstaculos ubicados sobre las trayectorias dentro del espacio de trabajo
+# del 70% de la piscina de PlaDyPos:
+#   Centro piscina: (-0.5713, -1.2731) m, Semiejes 70%: (1.7602, 1.6902) m
 OBSTACLES = (
-    CircularObstacle(x=10.0, y=-6.5, radius=0.75, name="buoy_1"),
-    CircularObstacle(x=-13.0, y=-7.5, radius=0.25, name="buoy_2"),
+    CircularObstacle(x=0.784, y=-2.933, radius=0.14, name="buoy_1"),
+    CircularObstacle(x=-1.927, y=-2.933, radius=0.12, name="buoy_2"),
 )
 
 OBSTACLES_SPIRAL = (
-    CircularObstacle(x=-4.29, y=-4.29, radius=0.50, name="buoy_1"),
-    CircularObstacle(x=4.38, y=8.59, radius=0.65, name="buoy_2"),
+    CircularObstacle(x=-1.114, y=-1.794, radius=0.12, name="buoy_1"),
+    CircularObstacle(x=-0.042, y=-0.276, radius=0.14, name="buoy_2"),
 )
 
 OBSTACLES_CLOVER = (
-    CircularObstacle(x=-2.55, y=9.95, radius=0.65, name="buoy_1"),
-    CircularObstacle(x=-7.50, y=-7.50, radius=0.45, name="buoy_2"),
+    CircularObstacle(x=-0.871, y=-0.152, radius=0.14, name="buoy_1"),
+    CircularObstacle(x=-1.451, y=-2.118, radius=0.12, name="buoy_2"),
 )
 
 OBSTACLES_BY_TRAJECTORY = {

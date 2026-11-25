@@ -9,19 +9,55 @@ TRAJECTORY_CLOVER       = "clover"
 
 ACTIVE_TRAJECTORY       = TRAJECTORY_FIGURE_EIGHT
 
-FIGURE_EIGHT_AMPLITUDE  = 15.0
-FIGURE_EIGHT_PERIOD     = 380.0      # Permite margen de empuje para corrientes de hasta 30 N
+# ============================================================
+# Limites fisicos de la piscina de PlaDyPos (en marco 'odom')
+# Tomados de pladypos/launch/inverse_dynamics_8.launch.py y
+# pladypos/experiments/processed_data/simulate_inverse_dynamics_8.py
+# ============================================================
+POOL_X_MIN              = -3.0859
+POOL_X_MAX              =  1.9433
+POOL_Y_MIN              = -3.6876
+POOL_Y_MAX              =  1.1414
+
+POOL_CENTER_X           =  0.5 * (POOL_X_MIN + POOL_X_MAX)   # -0.5713 m
+POOL_CENTER_Y           =  0.5 * (POOL_Y_MIN + POOL_Y_MAX)   # -1.2731 m
+POOL_SPAN_X             =  POOL_X_MAX - POOL_X_MIN           #  5.0292 m
+POOL_SPAN_Y             =  POOL_Y_MAX - POOL_Y_MIN           #  4.8290 m
+POOL_SCALE_FACTOR       =  0.70                              # 70% Centered Workspace
+
+WORKSPACE_AX_70         =  0.5 * POOL_SPAN_X * POOL_SCALE_FACTOR  # 1.76022 m
+WORKSPACE_AY_70         =  0.5 * POOL_SPAN_Y * POOL_SCALE_FACTOR  # 1.69015 m
+
+POOL_BOUNDS = {
+    "x_min": POOL_X_MIN,
+    "x_max": POOL_X_MAX,
+    "y_min": POOL_Y_MIN,
+    "y_max": POOL_Y_MAX,
+    "x_center": POOL_CENTER_X,
+    "y_center": POOL_CENTER_Y,
+    "span_x": POOL_SPAN_X,
+    "span_y": POOL_SPAN_Y,
+    "scale_factor": POOL_SCALE_FACTOR,
+    "ax_70": WORKSPACE_AX_70,
+    "ay_70": WORKSPACE_AY_70,
+}
+
+# Parametros de la Figura en 8 dentro del 70% de la piscina (igual que inverse_dynamics_8.launch.py)
+FIGURE_EIGHT_AMPLITUDE  = WORKSPACE_AX_70
+FIGURE_EIGHT_AMPLITUDE_Y = WORKSPACE_AY_70
+FIGURE_EIGHT_PERIOD     = 90.0       # 90.0 s (igual que en inverse_dynamics_8.launch.py)
 FIGURE_EIGHT_LAPS       = 2.0
 
-# Parametros de la Espiral de Arquimedes
-SPIRAL_R_START          = 2.0        # Radio inicial [m]
-SPIRAL_R_END            = 15.0       # Radio final [m]
+# Parametros de la Espiral de Arquimedes dentro del 70% de la piscina
+SPIRAL_SCALE_START      = 0.18       # Fraccion inicial de (ax_70, ay_70)
+SPIRAL_SCALE_END        = 1.00       # Fraccion final de (ax_70, ay_70)
 SPIRAL_TURNS            = 2.0        # Numero de vueltas completas
-SPIRAL_DURATION         = 760.0      # Duracion total de la espiral [s]
+SPIRAL_DURATION         = 180.0      # Duracion total de la espiral [s]
 
-# Parametros del Trebol de 3 Petalos (3-Leaf Clover / Rhodonea)
-CLOVER_AMPLITUDE        = 15.0       # Radio maximo de cada petalo [m]
-CLOVER_PERIOD           = 840.0      # Periodo para recorrer los 3 petalos [s]
+# Parametros del Trebol de 3 Petalos dentro del 70% de la piscina
+CLOVER_AMPLITUDE_X      = WORKSPACE_AX_70
+CLOVER_AMPLITUDE_Y      = WORKSPACE_AY_70
+CLOVER_PERIOD           = 180.0      # Periodo para recorrer los 3 petalos [s]
 CLOVER_LAPS             = 1.0
 
 TRACKING_LOOKAHEAD      = 0.0        # En 3-DOF full-actuated se controla el centro (L = 0)
@@ -120,43 +156,48 @@ def _eval_trajectory_raw(t, trajectory_type=None, amplitude=None, period=None):
     """
     Evalua posicion y hasta 3ra derivada respecto al tiempo de referencia tau = t:
       x, y, dx, dy, ddx, ddy, dddx, dddy
-    para la trayectoria seleccionada ('figure_eight', 'spiral' o 'clover').
+    centrada en la piscina de PlaDyPos (POOL_CENTER_X, POOL_CENTER_Y) y contenida
+    dentro del rectangulo del 70% del espacio de trabajo (WORKSPACE_AX_70, WORKSPACE_AY_70).
     """
     key = (trajectory_type or ACTIVE_TRAJECTORY).strip().lower()
     t_arr = np.asarray(t, dtype=float)
+    xc = float(POOL_CENTER_X)
+    yc = float(POOL_CENTER_Y)
 
     if key == TRAJECTORY_SPIRAL:
         T_tot = float(SPIRAL_DURATION if period is None else period)
-        R0 = float(SPIRAL_R_START)
-        R1 = float(SPIRAL_R_END if amplitude is None else amplitude)
-        a_s = (R1 - R0) / T_tot
+        Ax = float(WORKSPACE_AX_70 if amplitude is None else amplitude)
+        Ay = float(WORKSPACE_AY_70 if amplitude is None else amplitude)
+        s0 = float(SPIRAL_SCALE_START)
+        s1 = float(SPIRAL_SCALE_END)
+        a_s = (s1 - s0) / T_tot
         omega_s = 2.0 * np.pi * float(SPIRAL_TURNS) / T_tot
 
-        r = R0 + a_s * t_arr
+        scale = s0 + a_s * t_arr
         th = omega_s * t_arr
         c = np.cos(th)
         s = np.sin(th)
 
-        x_ref = r * c
-        y_ref = r * s
+        x_ref = xc + Ax * scale * c
+        y_ref = yc + Ay * scale * s
 
-        x_dot = a_s * c - r * omega_s * s
-        y_dot = a_s * s + r * omega_s * c
+        x_dot = Ax * (a_s * c - scale * omega_s * s)
+        y_dot = Ay * (a_s * s + scale * omega_s * c)
 
-        x_ddot = -2.0 * a_s * omega_s * s - r * (omega_s**2) * c
-        y_ddot = 2.0 * a_s * omega_s * c - r * (omega_s**2) * s
+        x_ddot = Ax * (-2.0 * a_s * omega_s * s - scale * (omega_s**2) * c)
+        y_ddot = Ay * (2.0 * a_s * omega_s * c - scale * (omega_s**2) * s)
 
-        x_dddot = -3.0 * a_s * (omega_s**2) * c + r * (omega_s**3) * s
-        y_dddot = -3.0 * a_s * (omega_s**2) * s - r * (omega_s**3) * c
+        x_dddot = Ax * (-3.0 * a_s * (omega_s**2) * c + scale * (omega_s**3) * s)
+        y_dddot = Ay * (-3.0 * a_s * (omega_s**2) * s - scale * (omega_s**3) * c)
 
         return x_ref, y_ref, x_dot, y_dot, x_ddot, y_ddot, x_dddot, y_dddot
 
     if key == TRAJECTORY_CLOVER:
-        # Trebol de 3 petalos (Rosa polar R(th) = A * cos(3*th)):
-        #   x = 0.5 * A * (cos(2*w*t) + cos(4*w*t))
-        #   y = 0.5 * A * (sin(4*w*t) - sin(2*w*t))
-        # Velocidad nunca se anula en ningun punto (v^2 = A^2 w^2 (5 - 4 cos(6 w t)) > 0)
-        A = float(CLOVER_AMPLITUDE if amplitude is None else amplitude)
+        # Trebol de 3 petalos dentro del 70% de la piscina:
+        #   x = xc + 0.5 * Ax * (cos(2*w*t) + cos(4*w*t))
+        #   y = yc + 0.5 * Ay * (sin(4*w*t) - sin(2*w*t))
+        Ax = float(CLOVER_AMPLITUDE_X if amplitude is None else amplitude)
+        Ay = float(CLOVER_AMPLITUDE_Y if amplitude is None else amplitude)
         T_p = float(CLOVER_PERIOD if period is None else period)
         w = 2.0 * np.pi / T_p
         p2 = 2.0 * w * t_arr
@@ -164,39 +205,43 @@ def _eval_trajectory_raw(t, trajectory_type=None, amplitude=None, period=None):
 
         c2, s2 = np.cos(p2), np.sin(p2)
         c4, s4 = np.cos(p4), np.sin(p4)
-        half_A = 0.5 * A
+        hx = 0.5 * Ax
+        hy = 0.5 * Ay
 
-        x_ref = half_A * (c2 + c4)
-        y_ref = half_A * (s4 - s2)
+        x_ref = xc + hx * (c2 + c4)
+        y_ref = yc + hy * (s4 - s2)
 
-        x_dot = half_A * w * (-2.0 * s2 - 4.0 * s4)
-        y_dot = half_A * w * (4.0 * c4 - 2.0 * c2)
+        x_dot = hx * w * (-2.0 * s2 - 4.0 * s4)
+        y_dot = hy * w * (4.0 * c4 - 2.0 * c2)
 
-        x_ddot = half_A * (w**2) * (-4.0 * c2 - 16.0 * c4)
-        y_ddot = half_A * (w**2) * (-16.0 * s4 + 4.0 * s2)
+        x_ddot = hx * (w**2) * (-4.0 * c2 - 16.0 * c4)
+        y_ddot = hy * (w**2) * (-16.0 * s4 + 4.0 * s2)
 
-        x_dddot = half_A * (w**3) * (8.0 * s2 + 64.0 * s4)
-        y_dddot = half_A * (w**3) * (-64.0 * c4 + 8.0 * c2)
+        x_dddot = hx * (w**3) * (8.0 * s2 + 64.0 * s4)
+        y_dddot = hy * (w**3) * (-64.0 * c4 + 8.0 * c2)
 
         return x_ref, y_ref, x_dot, y_dot, x_ddot, y_ddot, x_dddot, y_dddot
 
-    # Default: Figure-Eight (Lemniscata)
-    A = float(FIGURE_EIGHT_AMPLITUDE if amplitude is None else amplitude)
+    # Default: Figure-Eight de PlaDyPos (centrada en la piscina, 70% workspace):
+    #   xd = xc + Ax * sin(w * t)
+    #   yd = yc + Ay * sin(2 * w * t)
+    Ax = float(FIGURE_EIGHT_AMPLITUDE if amplitude is None else amplitude)
+    Ay = float(FIGURE_EIGHT_AMPLITUDE_Y if amplitude is None else amplitude)
     T_p = float(FIGURE_EIGHT_PERIOD if period is None else period)
     omega = 2.0 * np.pi / T_p
     phase = omega * t_arr
 
-    x_ref = A * np.sin(phase)
-    y_ref = A * np.sin(phase) * np.cos(phase)
+    x_ref = xc + Ax * np.sin(phase)
+    y_ref = yc + Ay * np.sin(2.0 * phase)
 
-    x_dot = A * omega * np.cos(phase)
-    y_dot = A * omega * np.cos(2.0 * phase)
+    x_dot = Ax * omega * np.cos(phase)
+    y_dot = 2.0 * Ay * omega * np.cos(2.0 * phase)
 
-    x_ddot = -A * (omega**2) * np.sin(phase)
-    y_ddot = -2.0 * A * (omega**2) * np.sin(2.0 * phase)
+    x_ddot = -Ax * (omega**2) * np.sin(phase)
+    y_ddot = -4.0 * Ay * (omega**2) * np.sin(2.0 * phase)
 
-    x_dddot = -A * (omega**3) * np.cos(phase)
-    y_dddot = -4.0 * A * (omega**3) * np.cos(2.0 * phase)
+    x_dddot = -Ax * (omega**3) * np.cos(phase)
+    y_dddot = -8.0 * Ay * (omega**3) * np.cos(2.0 * phase)
 
     return x_ref, y_ref, x_dot, y_dot, x_ddot, y_ddot, x_dddot, y_dddot
 
@@ -377,17 +422,17 @@ def sat(x):
 
 
 def smc_figure_eight(
-    k_pos=0.60,
-    k_psi=2.0,
-    lambda_u=1.5,
-    lambda_v=1.5,
+    k_pos=0.80,
+    k_psi=2.2,
+    lambda_u=1.8,
+    lambda_v=1.8,
     lambda_r=2.5,
-    k_s_u=0.40,
-    k_s_v=0.40,
+    k_s_u=0.45,
+    k_s_v=0.45,
     k_s_r=0.50,
-    phi_u=0.05,
-    phi_v=0.05,
-    phi_r=0.05,
+    phi_u=0.04,
+    phi_v=0.04,
+    phi_r=0.04,
     Tu_limits=TU_LIMITS,
     Tv_limits=TV_LIMITS,
     Tr_limits=TR_LIMITS,
@@ -398,7 +443,8 @@ def smc_figure_eight(
     """
     Controlador por Modo Deslizante (SMC) 3-DOF Totalmente Actuado (Full-Actuated)
     para el USV omnidireccional PlaDyPos (configuracion en X de 4 propulsores).
-    Soporta las trayectorias 'figure_eight', 'spiral' y 'clover'.
+    Soporta las trayectorias 'figure_eight', 'spiral' y 'clover' dentro de los
+    limites del espacio de trabajo de la piscina.
     """
 
     def compute_tau(t, state):

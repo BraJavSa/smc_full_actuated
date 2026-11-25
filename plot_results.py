@@ -4,11 +4,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import animation
-from matplotlib.patches import Circle, Polygon
+from matplotlib.patches import Circle, Polygon, Rectangle
 
 from cbf_filters import CBF_MARGIN
 from controllers import (
     FIGURE_EIGHT_PERIOD,
+    POOL_BOUNDS,
     TRACKING_LOOKAHEAD,
     figure_eight_lookahead_reference,
     figure_eight_reference,
@@ -19,7 +20,10 @@ from controllers import (
 )
 from usv_model import THRUSTER_FWD_MAX, THRUSTER_REV_MAX, THRUSTERS_CONFIG
 
-VESSEL_SIDE_M = float(THRUSTERS_CONFIG.get("thruster_separation_L_m", 0.65))
+# En la escala de la piscina (5.0 m x 4.8 m), el ancho total exterior del icono
+# (incluyendo los aros protectores) se escala para que el lado entre motores
+# sea proporcional y limpio visualmente en la grafica
+VESSEL_SIDE_M = 0.28
 
 
 def _transform_points(points_body, x, y, psi):
@@ -235,6 +239,40 @@ def draw_boat(
         zorder=zorder + 0.2,
     )
     ax.add_patch(front_patch)
+
+
+def draw_pool_workspace(ax, pool=POOL_BOUNDS):
+    """
+    Dibuja el perimetro total de la piscina (Pool Boundary 100%) y el rectangulo
+    centrado del 70% del espacio de trabajo (Centered 70% Workspace) de PlaDyPos.
+    """
+    pool_rect = Rectangle(
+        (pool["x_min"], pool["y_min"]),
+        pool["span_x"],
+        pool["span_y"],
+        fill=False,
+        edgecolor="#6B7280",
+        linestyle=":",
+        linewidth=1.5,
+        label="Pool Boundary (100%)",
+        zorder=1,
+    )
+    ax.add_patch(pool_rect)
+
+    box70_rect = Rectangle(
+        (pool["x_center"] - pool["ax_70"], pool["y_center"] - pool["ay_70"]),
+        2.0 * pool["ax_70"],
+        2.0 * pool["ay_70"],
+        fill=True,
+        facecolor="#F8FAFC",
+        edgecolor="#003366",
+        linestyle="-.",
+        linewidth=1.1,
+        alpha=0.80,
+        label="Centered 70% Workspace",
+        zorder=1,
+    )
+    ax.add_patch(box70_rect)
 
 
 def draw_obstacles(ax, obstacles):
@@ -661,18 +699,19 @@ def save_simulation_animation(
         ])
         x_all = np.concatenate([x_all, x_obstacle_bounds])
         y_all = np.concatenate([y_all, y_obstacle_bounds])
-    span = max(np.ptp(x_all), np.ptp(y_all), 1.0)
-    margin = 0.12 * span
+    pool = POOL_BOUNDS
     boat_size = VESSEL_SIDE_M
 
-    fig, ax = plt.subplots(figsize=(7.5, 6.0))
-    ax.set_xlim(np.min(x_all) - margin, np.max(x_all) + margin)
-    ax.set_ylim(np.min(y_all) - margin, np.max(y_all) + margin)
+    fig, ax = plt.subplots(figsize=(7.8, 6.8))
+    ax.set_xlim(pool["x_min"] - 0.45, pool["x_max"] + 0.45)
+    ax.set_ylim(pool["y_min"] - 0.95, pool["y_max"] + 0.85)
     ax.set_aspect("equal", adjustable="box")
     ax.set_xlabel("x [m]")
     ax.set_ylabel("y [m]")
     ax.set_title("PlaDyPos USV Full-Actuated SMC Simulation")
-    ax.grid(True)
+    ax.grid(True, linestyle="--", alpha=0.55)
+
+    draw_pool_workspace(ax, pool)
 
     if show_reference:
         ax.plot(
@@ -889,7 +928,10 @@ def plot_results(
         else 1.0
     )
 
-    fig, ax = plt.subplots(figsize=(8.0, 6.2))
+    pool = POOL_BOUNDS
+    fig, ax = plt.subplots(figsize=(8.0, 7.0))
+
+    draw_pool_workspace(ax, pool)
 
     ax.plot(x, y, color="tab:blue", label="USV path", linewidth=1.8, zorder=2)
 
@@ -940,15 +982,30 @@ def plot_results(
 
     boat_length = VESSEL_SIDE_M
     boat_width = VESSEL_SIDE_M
-    sample_count = min(10, len(x))
     active_traj = get_active_trajectory()
     if active_traj == "figure_eight":
         one_lap_end = max(1, len(x) // 2)
+        sample_indices = np.linspace(
+            int(0.07 * one_lap_end),
+            int(0.93 * one_lap_end),
+            8,
+            dtype=int,
+        )
+        # Evitar muestra justo en el cruce central (mitad de vuelta)
+        sample_indices = [
+            idx for idx in sample_indices
+            if abs(idx - one_lap_end // 2) > int(0.05 * one_lap_end)
+        ]
     else:
         one_lap_end = len(x)
-    sample_indices = np.linspace(0, one_lap_end, sample_count, endpoint=False, dtype=int)
+        sample_indices = np.linspace(
+            int(0.08 * one_lap_end),
+            int(0.90 * one_lap_end),
+            7,
+            dtype=int,
+        )
 
-    for index in sample_indices[1:]:
+    for index in sample_indices:
         draw_boat(
             ax,
             x[index],
@@ -977,16 +1034,13 @@ def plot_results(
         zorder=5,
     )
 
-    ax.axis("equal")
-    x_pad = 0.08 * max(np.ptp(x), 1.0)
-    y_pad_top = 0.10 * max(np.ptp(y), 1.0)
-    y_pad_bottom = 0.22 * max(np.ptp(y), 1.0)
-    ax.set_xlim(np.min(x) - x_pad, np.max(x) + x_pad)
-    ax.set_ylim(np.min(y) - y_pad_bottom, np.max(y) + y_pad_top)
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlim(pool["x_min"] - 0.45, pool["x_max"] + 0.45)
+    ax.set_ylim(pool["y_min"] - 0.95, pool["y_max"] + 0.85)
     ax.set_xlabel("x [m]")
     ax.set_ylabel("y [m]")
     ax.set_title("PlaDyPos Omnidirectional USV Trajectory with Heading")
-    ax.grid(True)
+    ax.grid(True, linestyle="--", alpha=0.55)
 
     if disturbance_info is None and disturbance_fun is not None:
         disturbance_info = getattr(disturbance_fun, "info", None)
