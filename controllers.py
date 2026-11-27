@@ -422,17 +422,18 @@ def sat(x):
 
 
 def smc_figure_eight(
-    k_pos=0.80,
-    k_psi=2.2,
-    lambda_u=1.8,
-    lambda_v=1.8,
-    lambda_r=2.5,
-    k_s_u=0.45,
-    k_s_v=0.45,
-    k_s_r=0.50,
-    phi_u=0.04,
-    phi_v=0.04,
-    phi_r=0.04,
+    k_pos=0.65,
+    k_pos_v=0.45,
+    k_psi=0.90,
+    lambda_u=0.70,
+    lambda_v=0.50,
+    lambda_r=1.20,
+    k_s_u=0.09,
+    k_s_v=0.05,
+    k_s_r=0.15,
+    phi_u=0.25,
+    phi_v=0.30,
+    phi_r=0.25,
     Tu_limits=TU_LIMITS,
     Tv_limits=TV_LIMITS,
     Tr_limits=TR_LIMITS,
@@ -489,13 +490,23 @@ def smc_figure_eight(
         )
 
         # ------------------------------------------------------------
-        # 1. Errores y velocidades deseadas en el marco inercial
+        # 1. Errores proyectados al marco cuerpo: J(psi)^T (Surge vs Sway)
         # ------------------------------------------------------------
+        c = np.cos(psi)
+        s = np.sin(psi)
+
         e_p = p_s_ref - p_s
         e_v = p_s_dot_ref - p_s_dot
 
-        v_cmd_inertial = p_s_dot_ref + k_pos * e_p
-        v_cmd_inertial_dot = p_s_ddot_ref + k_pos * e_v
+        ex_b = c * e_p[0] + s * e_p[1]
+        ey_b = -s * e_p[0] + c * e_p[1]
+        dex_b = c * e_v[0] + s * e_v[1]
+        dey_b = -s * e_v[0] + c * e_v[1]
+
+        u_d_b = c * p_s_dot_ref[0] + s * p_s_dot_ref[1]
+        v_d_b = -s * p_s_dot_ref[0] + c * p_s_dot_ref[1]
+        ax_d_b = c * p_s_ddot_ref[0] + s * p_s_ddot_ref[1]
+        ay_d_b = -s * p_s_ddot_ref[0] + c * p_s_ddot_ref[1]
 
         # Seguimiento directo de la orientacion tangente psi_ref (3-DOF independiente)
         e_psi = wrap_angle(psi_ref - psi)
@@ -504,24 +515,13 @@ def smc_figure_eight(
         r_dot_cmd = psi_ddot_ref + k_psi * e_r
 
         # ------------------------------------------------------------
-        # 2. Proyeccion cinematica al marco cuerpo: J(psi)^T
+        # 2. Velocidades y aceleraciones deseadas en el marco cuerpo
         # ------------------------------------------------------------
-        c = np.cos(psi)
-        s = np.sin(psi)
+        u_b = u_d_b + k_pos * ex_b
+        v_b = v_d_b + k_pos_v * ey_b
 
-        u_b = c * v_cmd_inertial[0] + s * v_cmd_inertial[1]
-        v_b = -s * v_cmd_inertial[0] + c * v_cmd_inertial[1]
-
-        u_b_dot = (
-            c * v_cmd_inertial_dot[0]
-            + s * v_cmd_inertial_dot[1]
-            + r * v_b
-        )
-        v_b_dot = (
-            -s * v_cmd_inertial_dot[0]
-            + c * v_cmd_inertial_dot[1]
-            - r * u_b
-        )
+        u_b_dot = ax_d_b + k_pos * dex_b + r * v_b
+        v_b_dot = ay_d_b + k_pos_v * dey_b - r * u_b
 
         u_cmd = u_b
         v_cmd = v_b - lookahead_L * r_cmd
