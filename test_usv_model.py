@@ -22,9 +22,9 @@ class ThrusterPwmAndJsonTests(unittest.TestCase):
         self.assertTrue(THRUSTERS_JSON_PATH.exists())
         expected_keys = {"m11", "m22", "m33", "Xu", "Xuu", "Yv", "Yvv", "Nr", "Nrr"}
         self.assertEqual(set(PARAMS.keys()), expected_keys)
-        self.assertAlmostEqual(PARAMS["m11"], 219.872606, places=5)
-        self.assertAlmostEqual(PARAMS["m22"], 230.539377, places=5)
-        self.assertAlmostEqual(PARAMS["m33"], 9.584423, places=5)
+        self.assertAlmostEqual(PARAMS["m11"], 28.944808, places=5)
+        self.assertAlmostEqual(PARAMS["m22"], 38.524132, places=5)
+        self.assertAlmostEqual(PARAMS["m33"], 1.759612, places=5)
         self.assertEqual(PHI_ALLOC.shape, (3, 4))
 
     def test_reference_thrust_values_map_to_pwm_endpoints(self):
@@ -46,7 +46,7 @@ class ThrusterPwmAndJsonTests(unittest.TestCase):
         )
 
     def test_richards_curve_round_trip(self):
-        forces = np.array([-20.0, -10.0, 0.0, 12.0, 25.0])
+        forces = np.array([-3.5, -2.0, 0.0, 3.0, 7.5])   # inside the thrust range [-4.18, 8.35] N
         cmds = thrust_to_normalized_cmd(forces)
         recovered = cmd_to_thrust_richards(cmds)
         np.testing.assert_allclose(recovered, forces, atol=1e-3)

@@ -7,7 +7,9 @@ Simulador en Python para el movimiento planar de 3 grados de libertad (Surge $u$
 El modelo dinámico y las propiedades de los propulsores se cargan automáticamente desde dos archivos JSON:
 
 1. **`model_params.json`**: Modelo dinámico de caja blanca de Fossen 3-DOF de 9 parámetros identificado para PlaDyPos (`m11`, `m22`, `m33`, `Xu`, `Xuu`, `Yv`, `Yvv`, `Nr`, `Nrr`).
-2. **`thrusters_config.json`**: Curva logística generalizada asimétrica de **Richards** para los propulsores (+36.3827 N / -28.4393 N), parámetros PWM (1100–1900 µs) y las posiciones/ángulos físicos de los 4 propulsores en configuración X (`FR`, `FL`, `BR`, `BL`).
+2. **`thrusters_config.json`**: Curva logística generalizada asimétrica de **Richards** para los propulsores (ganancias promedio de los propulsores, F = K n|n|: +8.35 N / -4.18 N), parámetros PWM (1100–1900 µs) y las posiciones/ángulos físicos de los 4 propulsores en configuración X (`FR`, `FL`, `BR`, `BL`).
+
+Ambos archivos son copias de `pladypos/config/` (el modelo sale de `pladypos/experiments/identification/`). Si el modelo cambia, se copian de nuevo desde allí.
 
 ## Estructura de Archivos
 
