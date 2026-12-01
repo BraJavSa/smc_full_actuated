@@ -35,3 +35,18 @@ cd /home/brayan/ros2_ws/src/smc_full_actuated
 python3 -m unittest discover -v
 python3 run_simulation.py
 ```
+
+## ROS 2 (USV)
+
+This folder is also a ROS 2 package. `ros/smc_controller.py` is the SMC trajectory-tracking node that runs on the boat; it
+uses the base nodes of the `pladypos` package (sensors, fusion, serial bridge) and reads the model and the thrusters from
+`pladypos/config/`. With the `pladypos` core system running:
+
+```bash
+colcon build --packages-select pladypos smc_full_actuated && source install/setup.bash
+ros2 launch smc_full_actuated smc_8.launch.py              # figure eight
+ros2 launch smc_full_actuated smc_clover.launch.py         # clover
+ros2 launch smc_full_actuated smc_spiral.launch.py         # spiral
+ros2 launch smc_full_actuated smc_8_obstacles.launch.py    # the same with buoys (CBF + reference governor)
+```
+
