@@ -8,10 +8,11 @@ of a BlueROV2 with a super-twisting sliding mode controller, one surface per deg
 | File | Purpose |
 | --- | --- |
 | `model_params.json` | Identified 3-DOF Fossen model of PlaDyPos (`m11`, `m22`, `m33`, `Xu`, `Xuu`, `Yv`, `Yvv`, `Nr`, `Nrr`). |
-| `thrusters_config.json` | Thrust curve and positions/orientations of the 4 thrusters. |
+| `thrusters_config.json` | Thrust model f = k+- mu\|mu\| and positions/orientations of the 4 thrusters. |
 | `tools/sta_sim.py` | Simulation of the super-twisting controller (trajectories `T1..T3`, disturbances `D1..D3`) → `results/*.csv`. |
 | `tools/sta_lmi.py` | Feasibility of the LMI of the stability analysis for given `k1`, `k2`, `L`. |
 | `tools/plot_sim.py` | Paper figures → `paper_overleaf/images/{traj_paths,traj_errors,disturbance}.pdf`. |
+| `tools/plot_identification.py` | Validation figure of the model → `paper_overleaf/images/validation.pdf` (from `pladypos/model_identification/validation_best60.csv`). |
 | `tools/render_gif.py` | Animated GIF of each run (map, errors, thruster forces) → `results/gifs/*.gif`. |
 | `tools/paper_style.py` | Common style of the figures. |
 | `ros/smc_controller.py` | ROS 2 node that runs on the boat. |
@@ -27,6 +28,7 @@ cd /home/brayan/ros2_ws/src/smc_full_actuated
 pip install -r requirements.txt
 python3 tools/sta_sim.py        # runs the six scenarios
 python3 tools/plot_sim.py       # paper figures
+python3 tools/plot_identification.py   # model validation figure
 python3 tools/render_gif.py     # GIFs (or: python3 tools/render_gif.py dist_D1)
 ```
 
