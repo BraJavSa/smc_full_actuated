@@ -12,7 +12,7 @@ of a BlueROV2 with a super-twisting sliding mode controller, one surface per deg
 | `tools/sta_sim.py` | Simulation of the super-twisting controller (trajectories `T1..T3`, disturbances `D1..D3`) → `results/*.csv`. |
 | `tools/sta_lmi.py` | Feasibility of the LMI of the stability analysis for given `k1`, `k2`, `L`. |
 | `tools/plot_sim.py` | Paper figures → `paper_overleaf/images/{traj_paths,traj_errors,disturbance}.pdf`. |
-| `tools/render_gif.py` | Animated GIF of each run (map, errors, thruster commands) → `results/gifs/*.gif`. |
+| `tools/render_gif.py` | Animated GIF of each run (map, errors, thruster forces) → `results/gifs/*.gif`. |
 | `tools/paper_style.py` | Common style of the figures. |
 | `ros/smc_controller.py` | ROS 2 node that runs on the boat. |
 | `paper_overleaf/` | Clone of the Overleaf project of the paper (own git remote). |

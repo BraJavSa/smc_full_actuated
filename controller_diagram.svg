@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1130" height="480" viewBox="-30 62 1130 480" font-family="CMU Serif, serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/>
+    </marker>
+  </defs>
+
+  <!-- ================= super-block (dashed container) ================= -->
+  <g fill="none" stroke="#9aa6b2" stroke-width="1.6" stroke-dasharray="6 4">
+    <rect x="336" y="140" width="708" height="182" rx="10"/>
+  </g>
+  <g fill="#7a8696" font-size="14" font-style="italic">
+    <text x="350" y="158">Super-twisting SMC</text>
+  </g>
+
+  <!-- ================= plain blocks ================= -->
+  <g fill="#eef2f7" stroke="#2b2b2b" stroke-width="2">
+    <rect x="40"  y="157" width="160" height="86" rx="6"/>
+    <rect x="70"  y="440" width="160" height="80" rx="6"/>
+    <rect x="367" y="440" width="196" height="80" rx="6"/>
+    <rect x="655" y="440" width="150" height="80" rx="6"/>
+    <circle cx="270" cy="200" r="20" fill="#ffffff"/>
+  </g>
+
+  <!-- ================= sub-blocks ================= -->
+  <g fill="#ffffff" stroke="#2b2b2b" stroke-width="1.6">
+    <rect x="350" y="167" width="128" height="66" rx="5"/>
+    <rect x="496" y="167" width="128" height="66" rx="5"/>
+    <rect x="682" y="167" width="186" height="66" rx="5"/>
+    <rect x="886" y="167" width="146" height="66" rx="5"/>
+    <rect x="682" y="256" width="186" height="54" rx="5"/>
+  </g>
+
+  <!-- ================= block / sub-block labels ================= -->
+  <g fill="#1a1a1a" text-anchor="middle">
+    <g font-size="17">
+      <text x="120" y="195">Planar</text>
+      <text x="120" y="216">reference</text>
+      <text x="730" y="486">USV</text>
+    </g>
+    <g font-size="14.5">
+      <text x="150" y="474">Thruster allocation</text>
+      <text x="150" y="496"><tspan font-weight="bold" font-style="italic">f</tspan> = <tspan font-weight="bold" font-style="italic">B</tspan><tspan font-size="10" dy="-6">+</tspan><tspan dy="6" font-weight="bold" font-style="italic">&#964;</tspan></text>
+      <text x="465" y="474">Inverse thrust curve</text>
+      <text x="465" y="497"><tspan font-style="italic">&#956;</tspan><tspan font-size="10" dy="3" font-style="italic">i</tspan><tspan dy="-3">&#8201;=&#8201;sgn(</tspan><tspan font-style="italic">f</tspan><tspan font-size="10" dy="3" font-style="italic">i</tspan><tspan dy="-3">)&#8202;(|</tspan><tspan font-style="italic">f</tspan><tspan font-size="10" dy="3" font-style="italic">i</tspan><tspan dy="-3">|/</tspan><tspan font-style="italic">k</tspan><tspan font-size="10" dy="3">&#177;</tspan><tspan dy="-3">)</tspan><tspan font-size="10" dy="-7">1/2</tspan></text>
+    </g>
+    <g font-size="13">
+      <text x="414" y="188">Body-frame</text>
+      <text x="414" y="203">error</text>
+      <text x="414" y="222"><tspan font-weight="bold" font-style="italic">&#949;</tspan> = <tspan font-weight="bold" font-style="italic">J</tspan>(<tspan font-style="italic">&#968;</tspan>)<tspan font-size="9.5" dy="-6">&#8868;</tspan><tspan dy="6" font-weight="bold" font-style="italic">e</tspan></text>
+
+      <text x="560" y="188">Sliding</text>
+      <text x="560" y="203">surfaces</text>
+      <text x="560" y="222"><tspan font-weight="bold" font-style="italic">s</tspan> = <tspan font-weight="bold" font-style="italic">&#957;</tspan> &#8722; <tspan font-weight="bold" font-style="italic">&#957;</tspan><tspan font-size="9.5" dy="3" font-style="italic">d</tspan></text>
+
+      <text x="775" y="188">Super-twisting</text>
+      <text x="775" y="203">law</text>
+      <text x="775" y="222"><tspan font-weight="bold" font-style="italic">&#947;</tspan> = <tspan font-weight="bold" font-style="italic">&#957;</tspan><tspan dx="-5.2" dy="-1" font-size="13">&#729;</tspan><tspan font-size="9.5" dx="0.5" dy="4" font-style="italic">d</tspan><tspan dy="-3">&#8201;&#8722;&#8201;</tspan><tspan font-weight="bold" font-style="italic">K</tspan><tspan font-size="9.5" dy="3">1</tspan><tspan dy="-3">&#8968;</tspan><tspan font-weight="bold" font-style="italic">s</tspan><tspan>&#8971;</tspan><tspan font-size="9.5" dy="-6">1/2</tspan><tspan dy="6">&#8201;+&#8201;</tspan><tspan font-weight="bold" font-style="italic">w</tspan></text>
+
+      <text x="775" y="277">Disturbance estimation</text>
+      <text x="775" y="298"><tspan font-weight="bold" font-style="italic">w</tspan><tspan dx="-6.2" dy="-1" font-size="13">&#729;</tspan><tspan dx="2" dy="1">&#8201;=&#8201;&#8722;</tspan><tspan font-weight="bold" font-style="italic">K</tspan><tspan font-size="9.5" dy="3">2</tspan><tspan dy="-3">&#8201;sgn(</tspan><tspan font-weight="bold" font-style="italic">s</tspan><tspan>)</tspan></text>
+
+      <text x="959" y="188">Inverse</text>
+      <text x="959" y="203">dynamics</text>
+      <text x="959" y="222"><tspan font-weight="bold" font-style="italic">&#964;</tspan> = <tspan font-weight="bold" font-style="italic">M&#947;</tspan> + <tspan font-weight="bold" font-style="italic">N</tspan>(<tspan font-weight="bold" font-style="italic">&#957;</tspan>)</text>
+    </g>
+  </g>
+
+  <!-- ================= summing-junction signs ================= -->
+  <g fill="#1a1a1a" font-size="16">
+    <text x="236" y="214">+</text>
+    <text x="287" y="233">&#8722;</text>
+  </g>
+
+  <!-- ================= forward path (top row) ================= -->
+  <g stroke="#2b2b2b" stroke-width="2" fill="none">
+    <line x1="200" y1="200" x2="249" y2="200" marker-end="url(#arrow)"/>
+    <line x1="290" y1="200" x2="349" y2="200" marker-end="url(#arrow)"/>
+    <line x1="478" y1="200" x2="495" y2="200" marker-end="url(#arrow)"/>
+    <line x1="624" y1="200" x2="681" y2="200" marker-end="url(#arrow)"/>
+    <line x1="868" y1="200" x2="885" y2="200" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- ================= s into the disturbance estimation, w into the super-twisting law ================= -->
+  <g stroke="#2b2b2b" stroke-width="2" fill="none">
+    <path d="M650,200 L650,283 L681,283" marker-end="url(#arrow)"/>
+    <line x1="775" y1="256" x2="775" y2="234" marker-end="url(#arrow)"/>
+  </g>
+  <circle cx="650" cy="200" r="3.2" fill="#2b2b2b"/>
+  <g fill="#1a1a1a" font-size="14" text-anchor="start">
+    <text x="657" y="250" font-weight="bold" font-style="italic">s</text>
+    <text x="781" y="250" font-weight="bold" font-style="italic">w</text>
+  </g>
+
+  <!-- ================= reference derivatives (top rail) into surfaces and super-twisting law ================= -->
+  <g stroke="#2b2b2b" stroke-width="2" fill="none">
+    <path d="M120,156 L120,100 L775,100 L775,166" marker-end="url(#arrow)"/>
+    <line x1="560" y1="100" x2="560" y2="166" marker-end="url(#arrow)"/>
+  </g>
+  <circle cx="560" cy="100" r="3.2" fill="#2b2b2b"/>
+
+  <!-- ================= tau: carriage return to the allocation ================= -->
+  <g stroke="#2b2b2b" stroke-width="2" fill="none">
+    <path d="M1032,200 L1070,200 L1070,368 L45,368 L45,480 L69,480" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- ================= forward path (bottom row) ================= -->
+  <g stroke="#2b2b2b" stroke-width="2" fill="none">
+    <line x1="230" y1="480" x2="366" y2="480" marker-end="url(#arrow)"/>
+    <line x1="563" y1="480" x2="654" y2="480" marker-end="url(#arrow)"/>
+    <line x1="805" y1="480" x2="1045" y2="480" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- ================= external inputs ================= -->
+  <g stroke="#2b2b2b" stroke-width="2" fill="none">
+    <line x1="-22" y1="200" x2="39"  y2="200" marker-end="url(#arrow)"/>
+    <line x1="730" y1="398" x2="730" y2="439" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- ================= feedback: state bus into the junction and the controller ================= -->
+  <g stroke="#2b2b2b" stroke-width="2" fill="none">
+    <path d="M985,480 L985,377 C974,377 974,359 985,359 L985,345 L270,345 L270,221" marker-end="url(#arrow)"/>
+    <line x1="414" y1="345" x2="414" y2="234" marker-end="url(#arrow)"/>
+    <line x1="560" y1="345" x2="560" y2="234" marker-end="url(#arrow)"/>
+    <line x1="959" y1="345" x2="959" y2="234" marker-end="url(#arrow)"/>
+  </g>
+  <g fill="#2b2b2b">
+    <circle cx="985" cy="480" r="3.2"/>
+    <circle cx="414" cy="345" r="3.2"/>
+    <circle cx="560" cy="345" r="3.2"/>
+    <circle cx="959" cy="345" r="3.2"/>
+  </g>
+
+  <!-- ================= signal labels ================= -->
+  <g fill="#1a1a1a" font-size="14" text-anchor="middle">
+    <text x="224" y="186"><tspan font-weight="bold" font-style="italic">&#951;</tspan><tspan font-size="9.5" dy="3" font-style="italic">d</tspan></text>
+    <text x="320" y="192" font-weight="bold" font-style="italic">e</text>
+    <text x="1052" y="192" font-weight="bold" font-style="italic">&#964;</text>
+    <text x="300" y="470" font-weight="bold" font-style="italic">f</text>
+    <text x="609" y="470" font-weight="bold" font-style="italic">&#956;</text>
+    <text x="900" y="470"><tspan font-weight="bold" font-style="italic">&#951;</tspan>,&#8201;<tspan font-weight="bold" font-style="italic">&#957;</tspan></text>
+    <text x="430" y="92"><tspan font-weight="bold" font-style="italic">&#951;&#775;</tspan><tspan font-size="9.5" dy="3" font-style="italic">d</tspan><tspan dy="-3">,&#8201;</tspan><tspan font-weight="bold" font-style="italic">&#951;&#776;</tspan><tspan font-size="9.5" dy="3" font-style="italic">d</tspan></text>
+  </g>
+  <g fill="#1a1a1a" font-size="14" text-anchor="start">
+    <text x="690" y="338"><tspan font-weight="bold" font-style="italic">&#951;</tspan>,&#8201;<tspan font-weight="bold" font-style="italic">&#957;</tspan></text>
+  </g>
+
+  <!-- input / disturbance descriptor labels -->
+  <g fill="#333333" font-size="12.5">
+    <text x="4" y="182" text-anchor="middle">leader</text>
+    <text x="730" y="388" text-anchor="middle">disturbances</text>
+  </g>
+  <g fill="#1a1a1a" font-size="14" text-anchor="middle">
+    <text x="6" y="218"><tspan font-weight="bold" font-style="italic">&#951;</tspan><tspan font-size="9.5" dy="3" font-style="italic">a</tspan></text>
+  </g>
+</svg>
