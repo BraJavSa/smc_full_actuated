@@ -43,15 +43,15 @@ from visualization_msgs.msg import Marker
 #    (Loaded dynamically from model_params.json and thrusters_config.json)
 # ==============================================================================
 DEFAULT_FOSSEN_MODEL = {
-    "m11": 22.0686,
-    "m22": 21.8039,
-    "m33": 0.713,
-    "Xu": 1.5484,
-    "Xuu": 33.6047,
-    "Yv": 2.4308,
-    "Yvv": 32.3963,
-    "Nr": 0.1545,
-    "Nrr": 1.3448,
+    "m11": 25.0,
+    "m22": 26.2671,
+    "m33": 0.9093,
+    "Xu": 2.0913,
+    "Xuu": 55.7856,
+    "Yv": 3.6207,
+    "Yvv": 53.627,
+    "Nr": 0.3845,
+    "Nrr": 1.5039,
 }
 
 D_ARM = 0.65 / math.sqrt(2.0)  # 0.459619 m
@@ -65,9 +65,9 @@ DEFAULT_PHI_ALLOC = np.array([
 ], dtype=float)
 
 # Thrust model of each thruster: f = k_pos mu|mu| (mu >= 0), k_neg mu|mu| (mu < 0) (pladypos thrusters_config.json)
-DEFAULT_THRUST_PARAMS = {'k_pos': 8.4925, 'k_neg': 4.2175}
+DEFAULT_THRUST_PARAMS = {'k_pos': 7.5356, 'k_neg': 4.7579}
 
-# Symmetric per-thruster limit [N] so reverse saturation (-4.22 N, thruster gains of Table I) never causes parasitic XY drift
+# Symmetric per-thruster limit [N] so reverse saturation (-4.76 N, thruster gains of Table I) never causes parasitic XY drift
 F_SYM_MAX = 4.0
 
 # Default obstacle configurations inside the 70% pool workspace for each trajectory

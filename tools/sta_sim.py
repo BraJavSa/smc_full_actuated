@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'results'
 P = json.load(open(ROOT / 'model_params.json'))['parameters']
 TH = np.array([P[k] for k in ('m11', 'm22', 'm33', 'Xu', 'Xuu', 'Yv', 'Yvv', 'Nr', 'Nrr')])
-KP, KN = 8.4925, 4.2175                       # thrust gains k+, k- [N] (averaged, thrust_curve.json)
+KP, KN = 7.5356, 4.7579                       # thrust gains k+, k- [N] (model_params.json, identification of 2026-12-08)
 THR = [(0.325, -0.325, 45.0), (0.325, 0.325, -45.0), (-0.325, -0.325, 135.0), (-0.325, 0.325, -135.0)]
 B = np.array([[np.cos(np.radians(a)), np.sin(np.radians(a)), x * np.sin(np.radians(a)) - y * np.cos(np.radians(a))]
               for x, y, a in THR]).T
