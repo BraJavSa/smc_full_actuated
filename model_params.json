@@ -4,19 +4,19 @@
   "source": "pladypos/model_identification/model.json (stage 3, experiments of 2026-12-08)",
   "parameters": {
     "m11": 25.0,
-    "m22": 25.5622,
-    "m33": 1.3938,
-    "Xu": 1.5071,
-    "Xuu": 37.0755,
-    "Yv": 2.6847,
-    "Yvv": 33.5549,
-    "Nr": 0.4533,
-    "Nrr": 2.5322
+    "m22": 25.0669,
+    "m33": 1.7945,
+    "Xu": 0.0,
+    "Xuu": 61.7189,
+    "Yv": 4.2211,
+    "Yvv": 35.7134,
+    "Nr": 1.0902,
+    "Nrr": 2.8109
   },
   "thrust_model": {
     "type": "k_mu_abs_mu",
-    "k_pos": 11.9603,
-    "k_neg": 7.7212,
+    "k_pos": 11.1894,
+    "k_neg": 7.8485,
     "description": "thrust of each thruster f = k_pos mu|mu| (mu >= 0), k_neg mu|mu| (mu < 0), mu in [-1, 1]"
   }
 }

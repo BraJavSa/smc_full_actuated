@@ -2,10 +2,10 @@ rosbag2_bagfile_information:
   version: 9
   storage_identifier: mcap
   duration:
-    nanoseconds: 87890698298
+    nanoseconds: 89405009453
   starting_time:
-    nanoseconds_since_epoch: 1796745780237547403
-  message_count: 39798
+    nanoseconds_since_epoch: 1796762683616075717
+  message_count: 40416
   topics_with_message_count:
     - topic_metadata:
         name: /usv5/experiment/plan
@@ -28,7 +28,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_1957a5bb3cee5da65c4e52e52b65a93df227efce4c20f8458b36e73066ca334b
-      message_count: 1
+      message_count: 2
     - topic_metadata:
         name: /usv5/experiment/data
         type: std_msgs/msg/Float64MultiArray
@@ -52,28 +52,6 @@ rosbag2_bagfile_information:
         type_description_hash: RIHS01_1025ddc6b9552d191f89ef1a8d2f60f3d373e28b283d8891ddcc974e8c55397f
       message_count: 2550
     - topic_metadata:
-        name: /usv5/motor_feedback
-        type: std_msgs/msg/Float32MultiArray
-        serialization_format: cdr
-        offered_qos_profiles:
-          - history: unknown
-            depth: 0
-            reliability: reliable
-            durability: volatile
-            deadline:
-              sec: 9223372036
-              nsec: 854775807
-            lifespan:
-              sec: 9223372036
-              nsec: 854775807
-            liveliness: automatic
-            liveliness_lease_duration:
-              sec: 9223372036
-              nsec: 854775807
-            avoid_ros_namespace_conventions: false
-        type_description_hash: RIHS01_0599f6f85b4bfca379873a0b4375a0aca022156bd2d7021275d116ed1fa8bfe0
-      message_count: 2632
-    - topic_metadata:
         name: /usv5/autonomous_active
         type: std_msgs/msg/Bool
         serialization_format: cdr
@@ -94,10 +72,10 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_feb91e995ff9ebd09c0cb3d2aed18b11077585839fb5db80193b62d74528f6c9
-      message_count: 2586
+      message_count: 2647
     - topic_metadata:
-        name: /usv5/imu/data
-        type: sensor_msgs/msg/Imu
+        name: /usv5/motor_feedback
+        type: std_msgs/msg/Float32MultiArray
         serialization_format: cdr
         offered_qos_profiles:
           - history: unknown
@@ -115,11 +93,11 @@ rosbag2_bagfile_information:
               sec: 9223372036
               nsec: 854775807
             avoid_ros_namespace_conventions: false
-        type_description_hash: RIHS01_7d9a00ff131080897a5ec7e26e315954b8eae3353c3f995c55faf71574000b5b
-      message_count: 8791
+        type_description_hash: RIHS01_0599f6f85b4bfca379873a0b4375a0aca022156bd2d7021275d116ed1fa8bfe0
+      message_count: 2696
     - topic_metadata:
-        name: /tf
-        type: tf2_msgs/msg/TFMessage
+        name: /usv5/odometry/filtered
+        type: nav_msgs/msg/Odometry
         serialization_format: cdr
         offered_qos_profiles:
           - history: unknown
@@ -137,8 +115,52 @@ rosbag2_bagfile_information:
               sec: 9223372036
               nsec: 854775807
             avoid_ros_namespace_conventions: false
-        type_description_hash: RIHS01_e369d0f05a23ae52508854b66f6aa0437f3449d652e8cbf22d5abe85d020f087
-      message_count: 11328
+        type_description_hash: RIHS01_3cc97dc7fb7502f8714462c526d369e35b603cfc34d946e3f2eda2766dfec6e0
+      message_count: 4466
+    - topic_metadata:
+        name: /usv5/experiment/markers
+        type: visualization_msgs/msg/MarkerArray
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: unknown
+            depth: 0
+            reliability: reliable
+            durability: transient_local
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_86cb8800b6fb05b5eff1abd7a56f62a5641d3ae9a1c29e78e67e704f1d067dcf
+      message_count: 135
+    - topic_metadata:
+        name: /usv5/camera_pose
+        type: geometry_msgs/msg/PoseStamped
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: unknown
+            depth: 0
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_10f3786d7d40fd2b54367835614bff85d4ad3b5dab62bf8bca0cc232d73b4cd8
+      message_count: 2285
     - topic_metadata:
         name: /usv5/experiment/reference
         type: nav_msgs/msg/Odometry
@@ -162,6 +184,28 @@ rosbag2_bagfile_information:
         type_description_hash: RIHS01_3cc97dc7fb7502f8714462c526d369e35b603cfc34d946e3f2eda2766dfec6e0
       message_count: 2550
     - topic_metadata:
+        name: /usv5/pwm_out
+        type: std_msgs/msg/Float32MultiArray
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: unknown
+            depth: 0
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_0599f6f85b4bfca379873a0b4375a0aca022156bd2d7021275d116ed1fa8bfe0
+      message_count: 2653
+    - topic_metadata:
         name: /tf_static
         type: tf2_msgs/msg/TFMessage
         serialization_format: cdr
@@ -184,8 +228,8 @@ rosbag2_bagfile_information:
         type_description_hash: RIHS01_e369d0f05a23ae52508854b66f6aa0437f3449d652e8cbf22d5abe85d020f087
       message_count: 1
     - topic_metadata:
-        name: /usv5/pwm_out
-        type: std_msgs/msg/Float32MultiArray
+        name: /usv5/imu/data
+        type: sensor_msgs/msg/Imu
         serialization_format: cdr
         offered_qos_profiles:
           - history: unknown
@@ -203,11 +247,11 @@ rosbag2_bagfile_information:
               sec: 9223372036
               nsec: 854775807
             avoid_ros_namespace_conventions: false
-        type_description_hash: RIHS01_0599f6f85b4bfca379873a0b4375a0aca022156bd2d7021275d116ed1fa8bfe0
-      message_count: 2586
+        type_description_hash: RIHS01_7d9a00ff131080897a5ec7e26e315954b8eae3353c3f995c55faf71574000b5b
+      message_count: 8949
     - topic_metadata:
-        name: /usv5/camera_pose
-        type: geometry_msgs/msg/PoseStamped
+        name: /tf
+        type: tf2_msgs/msg/TFMessage
         serialization_format: cdr
         offered_qos_profiles:
           - history: unknown
@@ -225,52 +269,8 @@ rosbag2_bagfile_information:
               sec: 9223372036
               nsec: 854775807
             avoid_ros_namespace_conventions: false
-        type_description_hash: RIHS01_10f3786d7d40fd2b54367835614bff85d4ad3b5dab62bf8bca0cc232d73b4cd8
-      message_count: 2245
-    - topic_metadata:
-        name: /usv5/experiment/markers
-        type: visualization_msgs/msg/MarkerArray
-        serialization_format: cdr
-        offered_qos_profiles:
-          - history: unknown
-            depth: 0
-            reliability: reliable
-            durability: transient_local
-            deadline:
-              sec: 9223372036
-              nsec: 854775807
-            lifespan:
-              sec: 9223372036
-              nsec: 854775807
-            liveliness: automatic
-            liveliness_lease_duration:
-              sec: 9223372036
-              nsec: 854775807
-            avoid_ros_namespace_conventions: false
-        type_description_hash: RIHS01_86cb8800b6fb05b5eff1abd7a56f62a5641d3ae9a1c29e78e67e704f1d067dcf
-      message_count: 134
-    - topic_metadata:
-        name: /usv5/odometry/filtered
-        type: nav_msgs/msg/Odometry
-        serialization_format: cdr
-        offered_qos_profiles:
-          - history: unknown
-            depth: 0
-            reliability: reliable
-            durability: volatile
-            deadline:
-              sec: 9223372036
-              nsec: 854775807
-            lifespan:
-              sec: 9223372036
-              nsec: 854775807
-            liveliness: automatic
-            liveliness_lease_duration:
-              sec: 9223372036
-              nsec: 854775807
-            avoid_ros_namespace_conventions: false
-        type_description_hash: RIHS01_3cc97dc7fb7502f8714462c526d369e35b603cfc34d946e3f2eda2766dfec6e0
-      message_count: 4394
+        type_description_hash: RIHS01_e369d0f05a23ae52508854b66f6aa0437f3449d652e8cbf22d5abe85d020f087
+      message_count: 11482
   compression_format: ""
   compression_mode: ""
   relative_file_paths:
@@ -278,9 +278,9 @@ rosbag2_bagfile_information:
   files:
     - path: bag_0.mcap
       starting_time:
-        nanoseconds_since_epoch: 1796745780237547403
+        nanoseconds_since_epoch: 1796762683616075717
       duration:
-        nanoseconds: 87890698298
-      message_count: 39798
+        nanoseconds: 89405009453
+      message_count: 40416
   custom_data: ~
   ros_distro: jazzy
