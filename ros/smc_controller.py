@@ -44,14 +44,14 @@ from visualization_msgs.msg import Marker
 # ==============================================================================
 DEFAULT_FOSSEN_MODEL = {
     "m11": 25.0,
-    "m22": 26.2671,
-    "m33": 0.9093,
-    "Xu": 2.0913,
-    "Xuu": 55.7856,
-    "Yv": 3.6207,
-    "Yvv": 53.627,
-    "Nr": 0.3845,
-    "Nrr": 1.5039,
+    "m22": 25.5622,
+    "m33": 1.3938,
+    "Xu": 1.5071,
+    "Xuu": 37.0755,
+    "Yv": 2.6847,
+    "Yvv": 33.5549,
+    "Nr": 0.4533,
+    "Nrr": 2.5322,
 }
 
 D_ARM = 0.65 / math.sqrt(2.0)  # 0.459619 m
@@ -65,10 +65,10 @@ DEFAULT_PHI_ALLOC = np.array([
 ], dtype=float)
 
 # Thrust model of each thruster: f = k_pos mu|mu| (mu >= 0), k_neg mu|mu| (mu < 0) (pladypos thrusters_config.json)
-DEFAULT_THRUST_PARAMS = {'k_pos': 7.5356, 'k_neg': 4.7579}
+DEFAULT_THRUST_PARAMS = {'k_pos': 11.9603, 'k_neg': 7.7212}
 
-# Symmetric per-thruster limit [N] so reverse saturation (-4.76 N, thruster gains of Table I) never causes parasitic XY drift
-F_SYM_MAX = 4.0
+# Symmetric per-thruster limit [N] so reverse saturation (-7.72 N, k_neg) never causes parasitic XY drift (was 4.0 with k_neg 4.76)
+F_SYM_MAX = 6.5
 
 # Default obstacle configurations inside the 70% pool workspace for each trajectory
 OBSTACLES_BY_TRAJECTORY = {
@@ -154,7 +154,7 @@ def allocate_priority_xy(tau_u: float, tau_v: float, tau_r: float, phi_pinv: np.
     """
     Allocates generalized forces [tau_u, tau_v, tau_r] across the 4 X-thrusters
     with strict priority for (x, y) translation over yaw rotation, bounded symmetrically
-    by F_SYM_MAX = 4.0 N so yaw rotation NEVER induces parasitic (x, y) drift.
+    by F_SYM_MAX = 6.5 N so yaw rotation NEVER induces parasitic (x, y) drift.
     """
     f_xy = phi_pinv @ np.array([tau_u, tau_v, 0.0], dtype=float)
     max_xy = float(np.max(np.abs(f_xy)))
