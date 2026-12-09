@@ -92,16 +92,17 @@ def fig_campaign2(D):
     """Full page width, one column per run: path (top) and, below, position error, heading error, sliding surfaces
     and applied control actions."""
     ks = list(D)
-    fig = plt.figure(figsize=(PAGEW, 7.6))
-    outer = fig.add_gridspec(2, 1, height_ratios=[1.75, 4.0], hspace=0.13)
-    gtop = outer[0].subgridspec(1, len(ks), wspace=0.12)
-    gbot = outer[1].subgridspec(4, len(ks), hspace=0.14, wspace=0.12)
+    plt.rcParams.update({'xtick.labelsize': 5.5, 'ytick.labelsize': 5.5, 'axes.labelsize': 6.0, 'font.size': 6.0})
+    fig = plt.figure(figsize=(COLW, 4.9))
+    outer = fig.add_gridspec(2, 1, height_ratios=[1.0, 3.3], hspace=0.17)
+    gtop = outer[0].subgridspec(1, len(ks), wspace=0.14)
+    gbot = outer[1].subgridspec(4, len(ks), hspace=0.16, wspace=0.14)
     L = 1.12 * max(max(np.abs(d['xd']).max(), np.abs(d['yd']).max()) for d in D.values())
     c3 = st.MU[:3]
     rows = (((('ex', r'$e_x$'), ('ey', r'$e_y$')), r'$e_x,\ e_y$ [m]'),
             ((('epsi', r'$e_\psi$'),), r'$e_\psi$ [rad]'),
-            ((('su', r'$s_u$'), ('sv', r'$s_v$'), ('sr', r'$s_r$')), r'$s_u,\ s_v,\ s_r$ [m/s, rad/s]'),
-            ((('Tu', r'$\tau_u$'), ('Tv', r'$\tau_v$'), ('Tr', r'$\tau_r$')), r'$\tau_u,\ \tau_v,\ \tau_r$ [N, N$\cdot$m]'))
+            ((('su', r'$s_u$'), ('sv', r'$s_v$'), ('sr', r'$s_r$')), r'$s_i$'),
+            ((('Tu', r'$\tau_u$'), ('Tv', r'$\tau_v$'), ('Tr', r'$\tau_r$')), r'$\tau_i$'))
     lims = []
     for series, _ in rows:
         lo = min(min(D[k][c].min() for c, _ in series) for k in ks); hi = max(max(D[k][c].max() for c, _ in series) for k in ks)
@@ -113,13 +114,13 @@ def fig_campaign2(D):
         top = top or ax
         ax.plot(d['xd'], d['yd'], **st.REF_KW, label=r'$\eta_{d}$', zorder=3)
         ax.plot(d['x'], d['y'], **st.VEH_KW, label=r'$\eta$', zorder=2)
-        ax.plot(d['x'][0], d['y'][0], 'o', color=st.LIGHTBLUE, mec='white', mew=0.5, ms=4, zorder=4)
+        ax.plot(d['x'][0], d['y'][0], 'o', color=st.LIGHTBLUE, mec='white', mew=0.4, ms=2.5, zorder=4)
         ax.set_xlim(-L, L); ax.set_ylim(-L, L); ax.set_aspect('equal', adjustable='box')
         ax.set_xticks([-3, 0, 3]); ax.set_yticks([-3, 0, 3])
         ax.set_xlabel(r'$x$ [m]', labelpad=1)
         if j == 0:
             ax.set_ylabel(r'$y$ [m]')
-            ax.legend(loc='lower left', handlelength=2.2, borderpad=0.3)
+            ax.legend(loc='lower left', handlelength=1.6, borderpad=0.2, handletextpad=0.3, fontsize=4.8)
         else:
             ax.tick_params(labelleft=False)
         ax.text(0.5, 1.03, f'$T_{k[1]}$', transform=ax.transAxes, ha='center', va='bottom')
@@ -135,8 +136,8 @@ def fig_campaign2(D):
             a.yaxis.set_major_locator(MaxNLocator(nbins=4))
             if j == 0:
                 a.set_ylabel(lab)
-                a.legend(loc='upper right', ncol=len(series), handlelength=1.4, columnspacing=0.9, borderpad=0.3,
-                         fontsize=6.0)
+                a.legend(loc='upper right', ncol=len(series), handlelength=1.2, columnspacing=0.6, borderpad=0.2,
+                         handletextpad=0.3, fontsize=4.8)
             else:
                 a.tick_params(labelleft=False)
             if i < len(rows) - 1:
@@ -144,9 +145,14 @@ def fig_campaign2(D):
             else:
                 a.set_xlabel('Time [s]')
             st.grid(a)
+    for a in fig.axes:
+        for ln in a.get_lines():
+            ln.set_linewidth(min(ln.get_linewidth(), 0.7))
+        a.tick_params(length=2, pad=1)
     fig.align_ylabels(fig.axes[:5])
-    fig.subplots_adjust(left=0.085, right=0.99, top=0.975, bottom=0.055)
+    fig.subplots_adjust(left=0.13, right=0.97, top=0.965, bottom=0.07)
     save(fig, 'exp_campaign2')
+    st.setup()
 
 
 def fig_paths(D):
