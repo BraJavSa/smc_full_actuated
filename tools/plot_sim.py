@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'results'
 OUT = ROOT / 'paper_overleaf' / 'images'
 COL = [st.BLUE, st.ORANGE, st.TEAL]
+REF, REAL = st.INK, st.ORANGE              # used by the nominal-run figures (not in the paper any more)
 
 
 def load(name):
@@ -54,12 +55,13 @@ def paths():
         en = np.clip(e / emax, 0, 1)
         lc.set_array(0.5 * (en[:-1] + en[1:]))
         ax.add_collection(lc)
-        ax.plot(d['xd'], d['yd'], color=st.INK, lw=0.45, ls=(0, (4, 3)), zorder=3)
+        ax.plot(d['xd'], d['yd'], color=REF, lw=0.6, ls=(0, (4, 3)), zorder=3)
         ax.add_patch(plt.Rectangle((-AREA[0] / 2, -AREA[1] / 2), AREA[0], AREA[1], fill=False, ec=st.LIMIT,
                                    lw=0.6, ls=(0, (1, 1.5)), zorder=1))
         ax.set_aspect('equal')
-        ax.set_xlim(-2.6, 2.6); ax.set_ylim(-2.6, 2.6)
-        ax.set_xticks([-2, 0, 2]); ax.set_yticks([-2, 0, 2])
+        L = 0.5 * max(AREA) + 0.15
+        ax.set_xlim(-L, L); ax.set_ylim(-L, L)
+        ax.set_xticks([-4, -2, 0, 2, 4]); ax.set_yticks([-4, -2, 0, 2, 4])
         ax.set_title(rf'$T_{T[1]}$' + '\n' + rf'$e_{{\max}}={100 * emax:.0f}$ cm', fontsize=7.5, pad=2, linespacing=1.1)
         ax.set_xlabel(r'$x\ [\mathrm{m}]$', labelpad=1)
         st.grid(ax)
@@ -112,8 +114,8 @@ def surfaces(run='traj_T2', tmax=10.0):
     rows = (('su', r'$s_u\ [\mathrm{m/s}]$'), ('sv', r'$s_v\ [\mathrm{m/s}]$'), ('sr', r'$s_r\ [\mathrm{rad/s}]$'))
     fig, axes = plt.subplots(3, 1, figsize=(3.5, 2.4), sharex=True)
     for ax, (c, lab) in zip(axes, rows):
-        ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
-        ax.plot(d['t'][m], d[c][m], color=st.BLUE, lw=0.8, zorder=2)
+        ax.axhline(0, color=REF, lw=0.9, zorder=1)
+        ax.plot(d['t'][m], d[c][m], color=REAL, lw=0.8, zorder=2)
         ax.set_ylabel(lab, labelpad=2)
         ax.set_xlim(0, tmax)
         st.grid(ax)
@@ -134,24 +136,24 @@ def states(run='traj_T1'):
              r'$s_r\ [\mathrm{rad/s}]$'))
     for j, (q, qd, e, s, lq, le, ls) in enumerate(cols):
         ax = axes[0, j]
-        ax.plot(tt, d[qd], color=st.INK, lw=0.7, ls=(0, (4, 3)), zorder=3)
-        ax.plot(tt, d[q], color=st.ORANGE, lw=1.3, zorder=2)
+        ax.plot(tt, d[qd], color=REF, lw=1.1, zorder=2)
+        ax.plot(tt, d[q], color=REAL, lw=0.8, ls='--', zorder=3)
         ax.set_ylabel(lq, labelpad=2)
         ax = axes[1, j]
-        ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
-        ax.plot(tt, d[e], color=st.BLUE, lw=0.8, zorder=2)
+        ax.axhline(0, color=REF, lw=0.9, zorder=1)
+        ax.plot(tt, d[e], color=REAL, lw=0.8, zorder=2)
         ax.set_ylim(min(0.0, d[e].min()), max(0.0, d[e].max()))
         ax.set_ylabel(le, labelpad=2)
         ax = axes[2, j]
-        ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
-        ax.plot(tt, d[s], color=st.BLUE, lw=0.8, zorder=2)
+        ax.axhline(0, color=REF, lw=0.9, zorder=1)
+        ax.plot(tt, d[s], color=REAL, lw=0.8, zorder=2)
         ax.set_ylim(min(0.0, d[s].min()), max(0.0, d[s].max()))
         ax.set_ylabel(ls, labelpad=2)
         for a in axes[:, j]:
             a.set_xlim(0, tt[-1])
             st.grid(a)
         axes[2, j].set_xlabel(r'$\mathrm{Time}\ [\mathrm{s}]$', labelpad=1)
-    h = [Line2D([], [], color=st.ORANGE, lw=1.3), Line2D([], [], color=st.INK, lw=0.7, ls=(0, (4, 3)))]
+    h = [Line2D([], [], color=REAL, lw=0.8, ls='--'), Line2D([], [], color=REF, lw=1.1)]
     fig.legend(h, ['PlaDyPos', 'Reference'], loc='lower center', ncol=2, bbox_to_anchor=(0.53, 0.0),
                handlelength=1.8, columnspacing=1.6)
     for a in axes.T:
@@ -162,31 +164,64 @@ def states(run='traj_T1'):
 
 def disturbance():
     """Full-width figure, rows = DOF (u, v, r), columns = D1..D3: disturbance delta and its estimate -w."""
-    fig, axes = plt.subplots(3, 3, figsize=(7.16, 3.6), sharex=True, sharey='row')
-    rows = (('u', r'$\dot u\ [\mathrm{m/s^2}]$', 0.3), ('v', r'$\dot v\ [\mathrm{m/s^2}]$', 0.3),
+    fig, axes = plt.subplots(3, 3, figsize=(7.16, 3.6), sharex='col', sharey='row')
+    rows = (('u', r'$\dot u\ [\mathrm{m/s^2}]$', 0.38), ('v', r'$\dot v\ [\mathrm{m/s^2}]$', 0.38),
             ('r', r'$\dot r\ [\mathrm{rad/s^2}]$', 0.65))
     for j, D in enumerate(('D1', 'D2', 'D3')):
         d = load(f'dist_{D}')
-        axes[0, j].set_title(rf'$D_{D[1]}$', fontsize=8.5, pad=2)
+        axes[0, j].text(0.5, 1.03, rf'$T_{{{D[1]}d}}$', transform=axes[0, j].transAxes, ha='center', va='bottom')
         for i, (c, lab, lim) in enumerate(rows):
             ax = axes[i, j]
             ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
-            ax.plot(d['t'], -d[f'w{c}'], color=st.BLUE, lw=0.6, alpha=0.8, zorder=2)
-            ax.plot(d['t'], d[f'd{c}'], color=st.ORANGE, lw=1.3, zorder=3)
-            ax.set_ylim(-lim, lim); ax.set_xlim(0, 200); ax.set_xticks([0, 50, 100, 150])
+            ax.plot(d['t'], -d[f'w{c}'], **st.VEH_KW, zorder=2)
+            ax.plot(d['t'], d[f'd{c}'], **st.REF_KW, zorder=3)
+            ax.set_ylim(-lim, lim); ax.set_xlim(0, d['t'][-1])
             if j == 0:
                 ax.set_ylabel(lab, labelpad=2)
             st.grid(ax)
     for ax in axes[-1]:
         ax.set_xlabel(r'$\mathrm{Time}\ [\mathrm{s}]$', labelpad=1)
-    h = [Line2D([], [], color=st.ORANGE, lw=1.3), Line2D([], [], color=st.BLUE, lw=0.6, alpha=0.8)]
+    h = [Line2D([], [], **st.REF_KW), Line2D([], [], **st.VEH_KW)]
     fig.legend(h, [r'Disturbance $\delta$', r'Estimate $-w$'], loc='lower center', ncol=2,
-               bbox_to_anchor=(0.53, 0.0), handlelength=1.8, columnspacing=1.6)
+               bbox_to_anchor=(0.53, 0.0), handlelength=2.6, columnspacing=1.8, frameon=False)
     fig.align_ylabels(axes[:, 0])
     fig.subplots_adjust(left=0.075, right=0.99, bottom=0.17, top=0.95, hspace=0.12, wspace=0.08)
     save(fig, 'disturbance')
 
 
+def dist_errors():
+    """Full width, columns = D1..D3: position and heading errors (log scale) and the sliding surfaces."""
+    fig, axes = plt.subplots(3, 3, figsize=(7.16, 3.7), sharex='col', sharey='row')
+    for j, D in enumerate(('D1', 'D2', 'D3')):
+        d = load(f'dist_{D}')
+        t = d['t']
+        axes[0, j].text(0.5, 1.03, rf'$T_{{{D[1]}d}}$', transform=axes[0, j].transAxes, ha='center', va='bottom')
+        ax = axes[0, j]
+        ax.semilogy(t, 1000 * np.maximum(np.hypot(d['ex'], d['ey']), 1e-9), color=st.ORANGE, lw=0.9)
+        ax.set_ylim(1e-3, 1e3)
+        ax = axes[1, j]
+        ax.semilogy(t, np.maximum(np.abs(d['epsi']), 1e-12), color=st.LIGHTBLUE, lw=0.9)
+        ax.set_ylim(1e-7, 1e0)
+        ax = axes[2, j]
+        ax.axhline(0, color=st.LIMIT, lw=0.5, zorder=1)
+        for c, col in zip(('su', 'sv', 'sr'), st.MU[:3]):
+            ax.plot(t, d[c], color=col, lw=0.8, zorder=2)
+        ax.set_ylim(-0.25, 0.25)
+        for a in axes[:, j]:
+            a.set_xlim(0, t[-1])
+            st.grid(a)
+        axes[2, j].set_xlabel(r'Time [s]')
+    axes[0, 0].set_ylabel(r'$\|(e_x,e_y)\|$ [mm]')
+    axes[1, 0].set_ylabel(r'$|e_\psi|$ [rad]')
+    axes[2, 0].set_ylabel(r'$s_i$')
+    h = [Line2D([], [], color=c, lw=0.9) for c in st.MU[:3]]
+    fig.legend(h, [r'$s_u$ [m/s]', r'$s_v$ [m/s]', r'$s_r$ [rad/s]'], loc='lower center', ncol=3,
+               bbox_to_anchor=(0.53, 0.0), frameon=False, handlelength=2.0, columnspacing=1.8)
+    fig.align_ylabels(axes[:, 0])
+    fig.subplots_adjust(left=0.08, right=0.99, bottom=0.16, top=0.95, hspace=0.12, wspace=0.08)
+    save(fig, 'dist_errors')
+
+
 if __name__ == '__main__':
     st.setup()
-    paths(); errors(); surfaces(); states(); disturbance()
+    disturbance(); dist_errors()          # campaign 3 (the nominal runs are no longer in the paper)

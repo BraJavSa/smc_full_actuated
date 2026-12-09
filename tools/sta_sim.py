@@ -11,7 +11,7 @@ External disturbance: horizontal force in the inertial frame (constant, sine or 
 
 Runs (results/<name>.csv):
   traj_T1, traj_T2, traj_T3        trajectory tracking without disturbance
-  dist_D1, dist_D2, dist_D3        trajectory T2 with the three disturbances
+  dist_D1, dist_D2, dist_D3        T_kd of the paper: trajectory T_k under disturbance D_k
 Usage:  python3 tools/sta_sim.py          (from the smc_full_actuated root)
 """
 import json
@@ -31,10 +31,12 @@ BP = B.T @ np.linalg.inv(B @ B.T)
 H = 1.0 / 30.0                                # control period [s]
 
 # controller gains
-LAM = np.diag([0.4, 0.4, 0.5])                # surface gains Lambda [1/s]
-K1 = np.diag([0.3, 0.3, 0.3])               # super-twisting gains, k2 > 3L + 2L^2/k1^2 for L_RATE
-K2 = np.diag([0.185, 0.185, 0.185])
-L_RATE = np.array([0.045, 0.045, 0.045])         # rate bounds L_i [m/s^3, m/s^3, rad/s^3]
+# gains of the pool experiments (experimental_tools/config/experiments.yaml, sta_options); the simulation uses the
+# pure super-twisting law (sgn, no boundary layer, filter or anti-windup)
+LAM = np.diag([1.65, 1.50, 1.00])             # surface gains Lambda [1/s]
+K1 = np.diag([0.30, 0.26, 0.45])              # super-twisting gains, k2 > 3L + 2L^2/k1^2 for L_RATE
+K2 = np.diag([0.11, 0.09, 0.15])               # surge/sway x1.5 for the faster T1/T2 (2026-12-09)
+L_RATE = np.array([0.030, 0.024, 0.043])      # rate bounds L_i [m/s^3, m/s^3, rad/s^3] admitted by K1, K2
 
 def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
@@ -75,28 +77,31 @@ def command(f):
 
 
 # ---------------------------------------------------------------- references (analytic, up to second derivative)
-# area observed by the overhead camera: 5.03 x 4.83 m; the trajectories span 90 % of it, centred
-AREA = (5.0292, 4.8290)
-AX, AY = 0.45 * AREA[0], 0.45 * AREA[1]       # semi-axes of the 90 % area [m]
+# trajectories of the pool experiments (experiments.yaml t1..t3, centred): semi-axes of the workspace of 2026-12-08
+AREA = (8.726, 8.270)                         # workspace (90 % of the area observed by the camera) [m]
+AX, AY = 3.1227, 3.1246                       # semi-axes [m]
+
+
+PERIOD = {'T1': 45.0, 'T2': 85.0, 'T3': 120.0}  # one lap [s] (experiments.yaml; T1, T2 were 85, 115 until 2026-12-09)
 
 
 def trajectory(name, t):
     """eta_d, deta_d, ddeta_d of the trajectories of the methodology table."""
     if name == 'T1':                          # circle, heading oscillating slowly
-        R, T = AY, 150.0
+        R, T = AY, PERIOD['T1']
         w = 2 * np.pi / T
         x, dx, ddx = R * np.cos(w * t), -R * w * np.sin(w * t), -R * w**2 * np.cos(w * t)
         y, dy, ddy = R * np.sin(w * t), R * w * np.cos(w * t), -R * w**2 * np.sin(w * t)
-        Ap, wp = np.pi / 4, 2 * np.pi / 60.0
+        Ap, wp = np.pi / 4, 2 * w                # heading: two oscillations per lap
         p, dp, ddp = Ap * np.sin(wp * t), Ap * wp * np.cos(wp * t), -Ap * wp**2 * np.sin(wp * t)
     elif name == 'T2':                        # figure eight, one slow heading turn per lap
-        A, Bb, T = AX, AY, 200.0
+        A, Bb, T = AX, AY, PERIOD['T2']
         w = 2 * np.pi / T
         x, dx, ddx = A * np.sin(w * t), A * w * np.cos(w * t), -A * w**2 * np.sin(w * t)
         y, dy, ddy = Bb * np.sin(2 * w * t), 2 * Bb * w * np.cos(2 * w * t), -4 * Bb * w**2 * np.sin(2 * w * t)
         p, dp, ddp = w * t, w, 0.0
     else:                                     # Lissajous 2:3, heading oscillating slowly
-        A, Bb, T = AX, AY, 360.0
+        A, Bb, T = AX, AY, PERIOD['T3']
         w = 2 * np.pi / T
         x, dx, ddx = A * np.sin(2 * w * t), 2 * A * w * np.cos(2 * w * t), -4 * A * w**2 * np.sin(2 * w * t)
         y, dy, ddy = Bb * np.sin(3 * w * t), 3 * Bb * w * np.cos(3 * w * t), -9 * Bb * w**2 * np.sin(3 * w * t)
@@ -106,7 +111,7 @@ def trajectory(name, t):
 
 
 E0 = np.array([-0.4, 0.3, -0.35])            # initial pose offset [m, m, rad]
-DURATION = {'T1': 150.0, 'T2': 200.0, 'T3': 360.0}
+DURATION = PERIOD
 
 
 FD = 7.0                                      # disturbance amplitude [N]
@@ -118,8 +123,8 @@ def disturbance(name, t):
         F, ang = FD, np.radians(30.0)
     elif name == 'D2':                        # low-frequency sine
         F, ang = FD * np.sin(2 * np.pi * t / 40.0), np.radians(120.0)
-    elif name == 'D3':                        # sawtooth
-        F, ang = FD * ((t / 30.0) % 1.0), np.radians(240.0)
+    elif name == 'D3':                        # rotating direction (smooth, bounded rate; replaces the sawtooth)
+        F, ang = 5.0, np.radians(240.0) + 2 * np.pi * t / 60.0     # 7 N saturates the thrusters on T3
     else:
         return np.zeros(2)
     return F * np.array([np.cos(ang), np.sin(ang)])
@@ -183,7 +188,7 @@ HEADER = ('t,x,y,psi,u,v,r,xd,yd,psid,ex,ey,epsi,su,sv,sr,wu,wv,wr,du,dv,dr,Tu,T
 
 def main():
     RES.mkdir(exist_ok=True)
-    runs = [(f'traj_{T}', T, None) for T in ('T1', 'T2', 'T3')] + [(f'dist_{D}', 'T2', D) for D in ('D1', 'D2', 'D3')]
+    runs = [(f'traj_{T}', T, None) for T in ('T1', 'T2', 'T3')] + [(f'dist_D{k}', f'T{k}', f'D{k}') for k in (1, 2, 3)]   # T_kd: T_k under D_k
     for name, T, D in runs:
         d = run(T, D)
         np.savetxt(RES / f'{name}.csv', d, delimiter=',', header=HEADER, comments='', fmt='%.6g')
