@@ -191,6 +191,54 @@ def disturbance():
     save(fig, 'disturbance')
 
 
+def campaign3():
+    """Full page width, one column per run T_kd: position error, heading error (log), sliding surfaces, and the
+    disturbance delta with its estimate -w in u, v, r."""
+    runs = ('D1', 'D2', 'D3')
+    L = {D: load(f'dist_{D}') for D in runs}
+    fig, axes = plt.subplots(6, 3, figsize=(7.16, 8.0), sharex='col', sharey='row')
+    emax = 2.0 * max(np.hypot(d['ex'], d['ey']).max() for d in L.values())
+    pmax = 2.0 * max(np.abs(d['epsi']).max() for d in L.values())
+    smax = 1.08 * max(np.abs(d[c]).max() for d in L.values() for c in ('su', 'sv', 'sr'))
+    dmax = {c: 1.08 * max(max(np.abs(d[f'd{c}']).max(), np.abs(d[f'w{c}']).max()) for d in L.values()) for c in 'uvr'}
+    for j, D in enumerate(runs):
+        d = L[D]; t = d['t']
+        axes[0, j].text(0.5, 1.04, rf'$T_{{{D[1]}d}}$', transform=axes[0, j].transAxes, ha='center', va='bottom')
+        ax = axes[0, j]
+        ax.semilogy(t, np.maximum(np.hypot(d['ex'], d['ey']), 1e-12), color=st.LIGHTBLUE, lw=0.9,
+                    label=r'$\|(e_x,e_y)\|$')
+        ax.set_ylim(1e-6, emax)
+        ax = axes[1, j]
+        ax.semilogy(t, np.maximum(np.abs(d['epsi']), 1e-12), color=st.RED, lw=0.9, label=r'$|e_\psi|$')
+        ax.set_ylim(1e-7, pmax)
+        ax = axes[2, j]
+        ax.axhline(0, color=st.LIMIT, lw=0.5, zorder=1)
+        for c, col, lab in zip(('su', 'sv', 'sr'), st.MU[:3], (r'$s_u$', r'$s_v$', r'$s_r$')):
+            ax.plot(t, d[c], color=col, lw=0.8, zorder=2, label=lab)
+        ax.set_ylim(-smax, smax)
+        for i, c in enumerate('uvr'):
+            ax = axes[3 + i, j]
+            ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
+            ax.plot(t, -d[f'w{c}'], **st.VEH_KW, zorder=2, label=r'$-w$')
+            ax.plot(t, d[f'd{c}'], **st.REF_KW, zorder=3, label=r'$\delta$')
+            ax.set_ylim(-dmax[c], dmax[c])
+        for a in axes[:, j]:
+            a.set_xlim(0, t[-1])
+            st.grid(a)
+        axes[-1, j].set_xlabel('Time [s]')
+    labels = (r'$\|(e_x,e_y)\|$ [m]', r'$|e_\psi|$ [rad]', r'$s_u,\ s_v,\ s_r$ [m/s, rad/s]',
+              r'$\delta_u,\ -w_u$ [m/s$^2$]', r'$\delta_v,\ -w_v$ [m/s$^2$]', r'$\delta_r,\ -w_r$ [rad/s$^2$]')
+    for i, lab in enumerate(labels):
+        axes[i, 0].set_ylabel(lab)
+    for i in (2, 3):
+        h, l = axes[i, 0].get_legend_handles_labels()
+        axes[i, 0].legend(h[::-1] if i == 3 else h, l[::-1] if i == 3 else l, loc='upper right', ncol=3,
+                          handlelength=1.6, columnspacing=0.9, borderpad=0.3, fontsize=6.0)
+    fig.align_ylabels(axes[:, 0])
+    fig.subplots_adjust(left=0.095, right=0.975, top=0.97, bottom=0.05, hspace=0.14, wspace=0.12)
+    save(fig, 'exp_campaign3')
+
+
 def dist_errors():
     """Full width, columns = D1..D3: position and heading errors (log scale) and the sliding surfaces."""
     fig, axes = plt.subplots(3, 3, figsize=(7.16, 3.7), sharex='col', sharey='row')
@@ -229,4 +277,4 @@ def dist_errors():
 
 if __name__ == '__main__':
     st.setup()
-    disturbance(); dist_errors()          # campaign 3 (the nominal runs are no longer in the paper)
+    disturbance(); dist_errors(); campaign3()          # campaign 3 (the nominal runs are no longer in the paper)
