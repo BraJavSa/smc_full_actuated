@@ -43,15 +43,15 @@ from visualization_msgs.msg import Marker
 #    (Loaded dynamically from model_params.json and thrusters_config.json)
 # ==============================================================================
 DEFAULT_FOSSEN_MODEL = {
-    "m11": 25.0,
-    "m22": 25.0669,
-    "m33": 1.7945,
+    "m11": 25.6491,
+    "m22": 25.0,
+    "m33": 2.1122,
     "Xu": 0.0,
-    "Xuu": 61.7189,
-    "Yv": 4.2211,
-    "Yvv": 35.7134,
-    "Nr": 1.0902,
-    "Nrr": 2.8109,
+    "Xuu": 54.2993,
+    "Yv": 3.5824,
+    "Yvv": 37.8001,
+    "Nr": 1.7621,
+    "Nrr": 2.3577,
 }
 
 D_ARM = 0.65 / math.sqrt(2.0)  # 0.459619 m
@@ -65,7 +65,7 @@ DEFAULT_PHI_ALLOC = np.array([
 ], dtype=float)
 
 # Thrust model of each thruster: f = k_pos mu|mu| (mu >= 0), k_neg mu|mu| (mu < 0) (pladypos thrusters_config.json)
-DEFAULT_THRUST_PARAMS = {'k_pos': 11.1894, 'k_neg': 7.8485}
+DEFAULT_THRUST_PARAMS = {'k_pos': 11.0596, 'k_neg': 8.4389}
 
 # Symmetric per-thruster limit [N] so reverse saturation (-7.85 N, k_neg) never causes parasitic XY drift (was 4.0 with k_neg 4.76)
 F_SYM_MAX = 6.5
