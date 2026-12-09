@@ -115,7 +115,7 @@ DURATION = PERIOD
 
 
 # amplitudes [N]: largest forces that leave the thrusters margin to track T1-T3 (2026-12-09; 7, 7, 5 N before)
-FD1, FD2, FD3 = 11.0, 16.0, 6.0
+FD1, FD2, FD3 = 13.4, 17.0, 6.5
 
 
 def disturbance(name, t):
