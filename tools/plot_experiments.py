@@ -57,7 +57,7 @@ def fig_validation():
     """Best one-minute open-loop window of the joystick run: measured (on top) vs model, and thruster commands."""
     d = np.genfromtxt(IDENT / 'joystick_best60_ekf.csv', delimiter=',', names=True)
     t = d['t'] - d['t'][0]
-    MEAS, MODEL = '#000000', st.RED                          # measured: black dotted on top; model: red underneath
+    MEAS, MODEL = '#000000', st.LIGHTBLUE                    # measured: black dotted on top; model: blue underneath
     MUV = st.MU
     rows = (('u', r'$u$ [m/s]'), ('v', r'$v$ [m/s]'), ('r', r'$r$ [rad/s]'))
     fig, axes = plt.subplots(4, 1, figsize=(COLW, 4.1), sharex=True, gridspec_kw=dict(height_ratios=[1, 1, 1, 1.15]))
@@ -95,7 +95,7 @@ def fig_paths(D):
     for ax, (k, d) in zip(axes, D.items()):
         ax.plot(d['x'], d['y'], **st.VEH_KW, label='PlaDyPos', zorder=2)
         ax.plot(d['xd'], d['yd'], **st.REF_KW, label='Reference', zorder=3)
-        ax.plot(d['x'][0], d['y'][0], 'o', color=st.ORANGE, mec='white', mew=0.5, ms=4, zorder=4)
+        ax.plot(d['x'][0], d['y'][0], 'o', color=st.LIGHTBLUE, mec='white', mew=0.5, ms=4, zorder=4)
         ax.set_xlim(-L, L)
         ax.set_ylim(-L, L)
         ax.set_xticks([-3, 0, 3]); ax.set_yticks([-3, 0, 3])

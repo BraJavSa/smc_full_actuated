@@ -202,10 +202,10 @@ def dist_errors():
         t = d['t']
         axes[0, j].text(0.5, 1.03, rf'$T_{{{D[1]}d}}$', transform=axes[0, j].transAxes, ha='center', va='bottom')
         ax = axes[0, j]
-        ax.semilogy(t, np.maximum(np.hypot(d['ex'], d['ey']), 1e-12), color=st.ORANGE, lw=0.9)
+        ax.semilogy(t, np.maximum(np.hypot(d['ex'], d['ey']), 1e-12), color=st.LIGHTBLUE, lw=0.9)
         ax.set_ylim(1e-6, elim)
         ax = axes[1, j]
-        ax.semilogy(t, np.maximum(np.abs(d['epsi']), 1e-12), color=st.LIGHTBLUE, lw=0.9)
+        ax.semilogy(t, np.maximum(np.abs(d['epsi']), 1e-12), color=st.RED, lw=0.9)
         ax.set_ylim(1e-7, plim)
         ax = axes[2, j]
         ax.axhline(0, color=st.LIMIT, lw=0.5, zorder=1)

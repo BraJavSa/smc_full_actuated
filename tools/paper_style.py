@@ -10,10 +10,10 @@ LIGHTBLUE = '#3A7FC4'    # second series
 TEAL = '#2BA84A'          # third series (green)
 BLUE = LIGHTBLUE
 AREA_FC = '#F3F6FA'      # camera area
-MU = (RED, LIGHTBLUE, TEAL, '#8E44AD')                 # red, blue, green, purple
-RUNC = (RED, LIGHTBLUE, TEAL)                          # T1, T2, T3 / D-runs
+MU = (LIGHTBLUE, RED, TEAL, '#8E44AD')                 # blue, red, green, purple
+RUNC = (LIGHTBLUE, RED, TEAL)                          # T1, T2, T3 / D-runs
 REF_KW = dict(color='#000000', lw=1.3, ls=(0, (4, 2.2)))     # reference / measured: black dashes
-VEH_KW = dict(color=RED, lw=1.1)                             # vehicle / model
+VEH_KW = dict(color=LIGHTBLUE, lw=1.1)                       # vehicle / model (main color: blue)
 
 
 def setup():
@@ -24,7 +24,7 @@ def setup():
         'axes.edgecolor': 'black', 'axes.linewidth': 0.7, 'axes.labelcolor': 'black', 'xtick.color': 'black',
         'ytick.color': 'black', 'xtick.major.width': 0.6, 'ytick.major.width': 0.6, 'xtick.major.size': 2.5,
         'ytick.major.size': 2.5, 'legend.frameon': True, 'legend.edgecolor': '#000000', 'legend.fancybox': False,
-        'legend.framealpha': 1.0, 'lines.solid_capstyle': 'round',
+        'legend.framealpha': 1.0, 'patch.linewidth': 0.5, 'lines.solid_capstyle': 'round',
     })
 
 
