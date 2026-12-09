@@ -192,21 +192,24 @@ def disturbance():
 def dist_errors():
     """Full width, columns = D1..D3: position and heading errors (log scale) and the sliding surfaces."""
     fig, axes = plt.subplots(3, 3, figsize=(7.16, 3.7), sharex='col', sharey='row')
+    elim = 2.0 * max(np.hypot(load(f'dist_{D}')['ex'], load(f'dist_{D}')['ey']).max() for D in ('D1', 'D2', 'D3'))
+    plim = 2.0 * max(np.abs(load(f'dist_{D}')['epsi']).max() for D in ('D1', 'D2', 'D3'))
+    slim = 1.08 * max(np.abs(load(f'dist_{D}')[c]).max() for D in ('D1', 'D2', 'D3') for c in ('su', 'sv', 'sr'))
     for j, D in enumerate(('D1', 'D2', 'D3')):
         d = load(f'dist_{D}')
         t = d['t']
         axes[0, j].text(0.5, 1.03, rf'$T_{{{D[1]}d}}$', transform=axes[0, j].transAxes, ha='center', va='bottom')
         ax = axes[0, j]
         ax.semilogy(t, np.maximum(np.hypot(d['ex'], d['ey']), 1e-12), color=st.ORANGE, lw=0.9)
-        ax.set_ylim(1e-6, 1e0)
+        ax.set_ylim(1e-6, elim)
         ax = axes[1, j]
         ax.semilogy(t, np.maximum(np.abs(d['epsi']), 1e-12), color=st.LIGHTBLUE, lw=0.9)
-        ax.set_ylim(1e-7, 1e0)
+        ax.set_ylim(1e-7, plim)
         ax = axes[2, j]
         ax.axhline(0, color=st.LIMIT, lw=0.5, zorder=1)
         for c, col in zip(('su', 'sv', 'sr'), st.MU[:3]):
             ax.plot(t, d[c], color=col, lw=0.8, zorder=2)
-        ax.set_ylim(-0.25, 0.25)
+        ax.set_ylim(-slim, slim)                 # full range of the surfaces, not clipped
         for a in axes[:, j]:
             a.set_xlim(0, t[-1])
             st.grid(a)
