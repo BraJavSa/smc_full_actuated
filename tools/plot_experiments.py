@@ -63,14 +63,15 @@ def fig_validation():
     fig, axes = plt.subplots(4, 1, figsize=(COLW, 4.1), sharex=True, gridspec_kw=dict(height_ratios=[1, 1, 1, 1.15]))
     for ax, (c, lab) in zip(axes, rows):
         ax.plot(t, d[c + '_sim'], color=MODEL, lw=1.8, alpha=0.9, solid_capstyle='round', label='Model', zorder=2)
-        ax.plot(t, d[c], color=MEAS, lw=0.75, label='Measured', zorder=3)
+        ax.plot(t, d[c], color=MEAS, lw=0.9, ls=(0, (1, 1.3)), label='Measured', zorder=3)
         ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
         ax.set_ylabel(lab)
     ax = axes[3]
     for i, c in enumerate(('mu_RF', 'mu_LF', 'mu_RB', 'mu_LB')):
         ax.plot(t, d[c], color=MUV[i], lw=0.7, label=rf'$\mu_{i + 1}$')
     ax.set_ylabel(r'$\mu_i$')
-    ax.set_ylim(-1.05, 1.05)
+    ax.set_ylim(-1.2, 1.2)
+    ax.set_yticks([-1, 0, 1])
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.30), ncol=4, frameon=False, handlelength=1.6,
               columnspacing=1.4)
     h, l = axes[0].get_legend_handles_labels()
