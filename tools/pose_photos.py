@@ -10,6 +10,7 @@ import cv2
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patches import Circle
 from pupil_apriltags import Detector
 
 IMG = Path(__file__).resolve().parent.parent / 'paper_overleaf' / 'images'
@@ -21,6 +22,7 @@ SENSOR = 2048
 TAG_ID, TAG_SIZE, PLANE_DEPTH = 285, 0.395, 8.06
 AXIS = 1.0
 UP = 3
+R_SRC, R_DST, C_DST = 120, 430, np.array([1180.0, 960.0])   # zoom circles [px of the upscaled view]
 plt.rcParams.update({'mathtext.fontset': 'stix', 'font.family': 'STIXGeneral'})
 HALO = [pe.withStroke(linewidth=2.2, foreground='white')]
 COLORS = {'x': '#D7262E', 'y': '#2BA84A', 'z': '#3A7FC4'}
@@ -78,20 +80,39 @@ def figure(name, out):
 
     rgb = enhance(bgr[:, x0:x0 + w])
     rgb = cv2.resize(rgb, None, fx=UP, fy=UP, interpolation=cv2.INTER_LANCZOS4)
+    H, W = rgb.shape[:2]
     fig = plt.figure(figsize=(3.5, 3.5))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.imshow(rgb)
     ax.set_axis_off()
     o = proj[0]
-    H, W = rgb.shape[:2]
-    for p, k in zip(proj[1:], 'xyz'):
-        a = ax.annotate('', xy=p, xytext=o, arrowprops=dict(arrowstyle='-|>,head_length=0.5,head_width=0.22',
-                                                             color=COLORS[k], lw=1.4, shrinkA=0, shrinkB=0))
-        a.arrow_patch.set_path_effects(HALO)
-        d = (p - o) / max(np.linalg.norm(p - o), 1e-9)
-        q = np.clip(p + 42 * d, 48, [W - 48, H - 48])
-        ax.text(*q, f'${k}_b$', color=COLORS[k], fontsize=10, ha='center', va='center', path_effects=HALO)
-    ax.plot(*o, 'o', ms=2.8, color='white', mec='black', mew=0.5)
+    m = R_DST / R_SRC
+    a = np.arctan2(*(C_DST - o)[::-1])
+    b = np.arccos((R_SRC - R_DST) / np.linalg.norm(C_DST - o))
+    for g in (a + b, a - b):
+        u = np.array([np.cos(g), np.sin(g)])
+        ax.plot(*np.c_[o + R_SRC * u, C_DST + R_DST * u], color='white', lw=0.8)
+    ax.add_patch(Circle(o, R_SRC, fill=False, ec='white', lw=1.0))
+    i0, j0 = np.floor(o - R_SRC).astype(int)
+    crop = rgb[j0:j0 + 2 * R_SRC + 2, i0:i0 + 2 * R_SRC + 2]
+    crop = cv2.resize(crop, None, fx=m, fy=m, interpolation=cv2.INTER_LANCZOS4)
+    e0 = C_DST + m * (np.array([i0, j0]) - 0.5 - o)
+    e1 = e0 + np.array(crop.shape[1::-1])
+    im = ax.imshow(crop, extent=(e0[0], e1[0], e1[1], e0[1]), interpolation='none')
+    disk = Circle(C_DST, R_DST, transform=ax.transData)
+    im.set_clip_path(disk)
+    ax.add_patch(Circle(C_DST, R_DST, fill=False, ec='white', lw=1.5))
+    v = proj[1:] - o
+    v *= 0.62 * R_DST / np.linalg.norm(v[:2], axis=1).max()
+    for d, k in zip(v, 'xyz'):
+        arr = ax.annotate('', xy=C_DST + d, xytext=C_DST, arrowprops=dict(
+            arrowstyle='-|>,head_length=0.55,head_width=0.25', color=COLORS[k], lw=1.6, shrinkA=0, shrinkB=0))
+        arr.arrow_patch.set_path_effects(HALO)
+        ax.text(*(C_DST + d + 48 * d / np.linalg.norm(d)), f'${k}_b$', color=COLORS[k], fontsize=10,
+                ha='center', va='center', path_effects=HALO)
+    ax.plot(*C_DST, 'o', ms=3, color='white', mec='black', mew=0.5)
+    ax.set_xlim(-0.5, W - 0.5)
+    ax.set_ylim(H - 0.5, -0.5)
     fig.savefig(out.with_suffix('.pdf'), dpi=600)
     fig.savefig(out.with_suffix('.png'), dpi=300)
     plt.close(fig)
