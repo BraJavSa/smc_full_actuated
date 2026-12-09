@@ -57,12 +57,12 @@ def fig_validation():
     """Best one-minute open-loop window of the joystick run: measured (on top) vs model, and thruster commands."""
     d = np.genfromtxt(IDENT / 'joystick_best60_ekf.csv', delimiter=',', names=True)
     t = d['t'] - d['t'][0]
-    MEAS, MODEL = '#1F2937', '#5FA8E8'                       # measured: dark ink; model: soft blue underneath
-    MUV = ('#1D4ED8', '#5FA8E8', '#2BA57A', '#8E6BBF')       # thrusters, no orange
+    MEAS, MODEL = '#000000', st.RED                          # measured: black dotted on top; model: red underneath
+    MUV = st.MU
     rows = (('u', r'$u$ [m/s]'), ('v', r'$v$ [m/s]'), ('r', r'$r$ [rad/s]'))
     fig, axes = plt.subplots(4, 1, figsize=(COLW, 4.1), sharex=True, gridspec_kw=dict(height_ratios=[1, 1, 1, 1.15]))
     for ax, (c, lab) in zip(axes, rows):
-        ax.plot(t, d[c + '_sim'], color=MODEL, lw=1.8, alpha=0.9, solid_capstyle='round', label='Model', zorder=2)
+        ax.plot(t, d[c + '_sim'], color=MODEL, lw=1.3, alpha=1.0, solid_capstyle='round', label='Model', zorder=2)
         ax.plot(t, d[c], color=MEAS, lw=0.9, ls=(0, (1, 1.3)), label='Measured', zorder=3)
         ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
         ax.set_ylabel(lab)
@@ -145,7 +145,7 @@ def fig_states(k, d):
     for a in axes.flat:
         a.set_xlim(0, t[-1])
         st.grid(a)
-        a.legend(loc='upper right', ncol=3, fontsize=6.5, frameon=True, framealpha=0.9, edgecolor='none',
+        a.legend(loc='upper right', ncol=3, fontsize=6.5, frameon=True, framealpha=1.0,
                  handlelength=1.4, columnspacing=1.0, borderpad=0.25)
     for a in axes[1]:
         a.set_xlabel('Time [s]')

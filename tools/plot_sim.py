@@ -175,7 +175,9 @@ def disturbance():
             ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
             ax.plot(d['t'], -d[f'w{c}'], **st.VEH_KW, zorder=2)
             ax.plot(d['t'], d[f'd{c}'], **st.REF_KW, zorder=3)
-            ax.set_ylim(-lim, lim); ax.set_xlim(0, d['t'][-1])
+            full = 1.08 * max(max(np.abs(load(f'dist_{E}')[f'd{c}']).max(), np.abs(load(f'dist_{E}')[f'w{c}']).max())
+                              for E in ('D1', 'D2', 'D3'))
+            ax.set_ylim(-full, full); ax.set_xlim(0, d['t'][-1])          # full range, not clipped
             if j == 0:
                 ax.set_ylabel(lab, labelpad=2)
             st.grid(ax)
