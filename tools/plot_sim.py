@@ -196,7 +196,8 @@ def campaign3():
     disturbance delta with its estimate -w in u, v, r."""
     runs = ('D1', 'D2', 'D3')
     L = {D: load(f'dist_{D}') for D in runs}
-    fig, axes = plt.subplots(6, 3, figsize=(7.16, 8.0), sharex='col', sharey='row')
+    plt.rcParams.update({'xtick.labelsize': 5.5, 'ytick.labelsize': 5.5, 'axes.labelsize': 6.0, 'font.size': 6.0})
+    fig, axes = plt.subplots(6, 3, figsize=(3.5, 5.4), sharex='col', sharey='row')
     emax = 2.0 * max(np.hypot(d['ex'], d['ey']).max() for d in L.values())
     pmax = 2.0 * max(np.abs(d['epsi']).max() for d in L.values())
     smax = 1.08 * max(np.abs(d[c]).max() for d in L.values() for c in ('su', 'sv', 'sr'))
@@ -226,17 +227,22 @@ def campaign3():
             a.set_xlim(0, t[-1])
             st.grid(a)
         axes[-1, j].set_xlabel('Time [s]')
-    labels = (r'$\|(e_x,e_y)\|$ [m]', r'$|e_\psi|$ [rad]', r'$s_u,\ s_v,\ s_r$ [m/s, rad/s]',
-              r'$\delta_u,\ -w_u$ [m/s$^2$]', r'$\delta_v,\ -w_v$ [m/s$^2$]', r'$\delta_r,\ -w_r$ [rad/s$^2$]')
+    labels = (r'$\|(e_x,e_y)\|$ [m]', r'$|e_\psi|$ [rad]', r'$s_i$',
+              r'$\dot u$ [m/s$^2$]', r'$\dot v$ [m/s$^2$]', r'$\dot r$ [rad/s$^2$]')
     for i, lab in enumerate(labels):
         axes[i, 0].set_ylabel(lab)
     for i in (2, 3):
         h, l = axes[i, 0].get_legend_handles_labels()
         axes[i, 0].legend(h[::-1] if i == 3 else h, l[::-1] if i == 3 else l, loc='upper right', ncol=3,
-                          handlelength=1.6, columnspacing=0.9, borderpad=0.3, fontsize=6.0)
+                          handlelength=1.2, columnspacing=0.6, borderpad=0.2, handletextpad=0.3, fontsize=4.8)
     fig.align_ylabels(axes[:, 0])
-    fig.subplots_adjust(left=0.095, right=0.975, top=0.97, bottom=0.05, hspace=0.14, wspace=0.12)
+    for a in axes.flat:
+        for ln in a.get_lines():
+            ln.set_linewidth(min(ln.get_linewidth(), 0.7))
+        a.tick_params(length=2, pad=1)
+    fig.subplots_adjust(left=0.135, right=0.97, top=0.965, bottom=0.065, hspace=0.16, wspace=0.12)
     save(fig, 'exp_campaign3')
+    st.setup()
 
 
 def dist_errors():
