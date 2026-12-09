@@ -59,7 +59,7 @@ def enhance(bgr):
     return cv2.cvtColor(cv2.merge((l, a, b)), cv2.COLOR_LAB2RGB)
 
 
-def figure(name, out):
+def figure(name, out, rows=None):
     bgr = cv2.imread(str(IMG / name))
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     x0, s, w = view_geometry(gray)
@@ -81,7 +81,8 @@ def figure(name, out):
     rgb = enhance(bgr[:, x0:x0 + w])
     rgb = cv2.resize(rgb, None, fx=UP, fy=UP, interpolation=cv2.INTER_LANCZOS4)
     H, W = rgb.shape[:2]
-    fig = plt.figure(figsize=(3.5, 3.5))
+    r0, r1 = rows or (0, H)
+    fig = plt.figure(figsize=(3.5, 3.5 * (r1 - r0) / W))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.imshow(rgb)
     ax.set_axis_off()
@@ -112,7 +113,7 @@ def figure(name, out):
                 ha='center', va='center', path_effects=HALO)
     ax.plot(*C_DST, 'o', ms=3, color='white', mec='black', mew=0.5)
     ax.set_xlim(-0.5, W - 0.5)
-    ax.set_ylim(H - 0.5, -0.5)
+    ax.set_ylim(r1 - 0.5, r0 - 0.5)
     fig.savefig(out.with_suffix('.pdf'), dpi=600)
     fig.savefig(out.with_suffix('.png'), dpi=300)
     plt.close(fig)
@@ -121,3 +122,4 @@ def figure(name, out):
 if __name__ == '__main__':
     for i in (1, 2):
         figure(f'pool_photo_{i}.jpg', IMG / f'pool_pose_{i}')
+    figure('pool_photo_2.jpg', IMG / 'camera_view', rows=(330, 1621))
