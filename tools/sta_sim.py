@@ -36,7 +36,7 @@ H = 1.0 / 30.0                                # control period [s]
 LAM = np.diag([1.65, 1.50, 1.00])             # surface gains Lambda [1/s]
 K1 = np.diag([0.30, 0.26, 0.45])              # super-twisting gains, k2 > 3L + 2L^2/k1^2 for L_RATE
 K2 = np.diag([0.11, 0.09, 0.15])               # surge/sway x1.5 for the faster T1/T2 (2026-12-09)
-L_RATE = np.array([0.030, 0.024, 0.043])      # rate bounds L_i [m/s^3, m/s^3, rad/s^3] admitted by K1, K2
+L_RATE = np.array([0.029, 0.024, 0.043])      # rate bounds L_i [m/s^3, m/s^3, rad/s^3], strict margin with K1, K2
 
 def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
