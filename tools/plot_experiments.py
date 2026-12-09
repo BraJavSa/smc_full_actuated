@@ -54,23 +54,28 @@ def metrics(d):
 
 
 def fig_validation():
-    d = np.genfromtxt(IDENT / 'validation_best60.csv', delimiter=',', names=True)
+    """Best one-minute open-loop window of the joystick run: measured (on top) vs model, and thruster commands."""
+    d = np.genfromtxt(IDENT / 'joystick_best60.csv', delimiter=',', names=True)
     t = d['t'] - d['t'][0]
+    MEAS, MODEL = '#1F2937', '#5FA8E8'                       # measured: dark ink; model: soft blue underneath
+    MUV = ('#1D4ED8', '#5FA8E8', '#2BA57A', '#8E6BBF')       # thrusters, no orange
     rows = (('u', r'$u$ [m/s]'), ('v', r'$v$ [m/s]'), ('r', r'$r$ [rad/s]'))
     fig, axes = plt.subplots(4, 1, figsize=(COLW, 4.1), sharex=True, gridspec_kw=dict(height_ratios=[1, 1, 1, 1.15]))
     for ax, (c, lab) in zip(axes, rows):
-        ax.plot(t, d[c], **st.REF_KW, label='Measured')
-        ax.plot(t, d[c + '_sim'], **st.VEH_KW, label='Model')
+        ax.plot(t, d[c + '_sim'], color=MODEL, lw=1.8, alpha=0.9, solid_capstyle='round', label='Model', zorder=2)
+        ax.plot(t, d[c], color=MEAS, lw=0.75, label='Measured', zorder=3)
+        ax.axhline(0, color=st.LIMIT, lw=0.4, zorder=1)
         ax.set_ylabel(lab)
     ax = axes[3]
-    for i, (c, lab) in enumerate((('mu_RF', 'RF'), ('mu_LF', 'LF'), ('mu_RB', 'RB'), ('mu_LB', 'LB'))):
-        ax.plot(t, d[c], color=st.MU[i], lw=0.8, label=rf'$\mu_{i + 1}$')
+    for i, c in enumerate(('mu_RF', 'mu_LF', 'mu_RB', 'mu_LB')):
+        ax.plot(t, d[c], color=MUV[i], lw=0.7, label=rf'$\mu_{i + 1}$')
     ax.set_ylabel(r'$\mu_i$')
     ax.set_ylim(-1.05, 1.05)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.30), ncol=4, frameon=False, handlelength=1.6,
               columnspacing=1.4)
-    axes[0].legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False, handlelength=2.6,
-                   borderaxespad=0.1)
+    h, l = axes[0].get_legend_handles_labels()
+    axes[0].legend(h[::-1], l[::-1], loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False,
+                   handlelength=2.6, borderaxespad=0.1)
     for a in axes:
         a.set_xlim(0, t[-1])
         st.grid(a)
