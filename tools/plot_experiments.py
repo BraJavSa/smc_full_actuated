@@ -55,7 +55,7 @@ def metrics(d):
 
 def fig_validation():
     """Best one-minute open-loop window of the joystick run: measured (on top) vs model, and thruster commands."""
-    d = np.genfromtxt(IDENT / 'joystick_best60.csv', delimiter=',', names=True)
+    d = np.genfromtxt(IDENT / 'joystick_best60_ekf.csv', delimiter=',', names=True)
     t = d['t'] - d['t'][0]
     MEAS, MODEL = '#1F2937', '#5FA8E8'                       # measured: dark ink; model: soft blue underneath
     MUV = ('#1D4ED8', '#5FA8E8', '#2BA57A', '#8E6BBF')       # thrusters, no orange
