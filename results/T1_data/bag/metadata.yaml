@@ -2,10 +2,10 @@ rosbag2_bagfile_information:
   version: 9
   storage_identifier: mcap
   duration:
-    nanoseconds: 47943466972
+    nanoseconds: 46891885561
   starting_time:
-    nanoseconds_since_epoch: 1796786420123960336
-  message_count: 21412
+    nanoseconds_since_epoch: 1796788611829737975
+  message_count: 20944
   topics_with_message_count:
     - topic_metadata:
         name: /usv5/imu/data
@@ -28,7 +28,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_7d9a00ff131080897a5ec7e26e315954b8eae3353c3f995c55faf71574000b5b
-      message_count: 4669
+      message_count: 4404
     - topic_metadata:
         name: /usv5/experiment/plan
         type: nav_msgs/msg/Path
@@ -50,7 +50,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_1957a5bb3cee5da65c4e52e52b65a93df227efce4c20f8458b36e73066ca334b
-      message_count: 2
+      message_count: 1
     - topic_metadata:
         name: /usv5/experiment/data
         type: std_msgs/msg/Float64MultiArray
@@ -72,7 +72,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_1025ddc6b9552d191f89ef1a8d2f60f3d373e28b283d8891ddcc974e8c55397f
-      message_count: 1351
+      message_count: 1350
     - topic_metadata:
         name: /usv5/motor_feedback
         type: std_msgs/msg/Float32MultiArray
@@ -94,7 +94,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_0599f6f85b4bfca379873a0b4375a0aca022156bd2d7021275d116ed1fa8bfe0
-      message_count: 1409
+      message_count: 1412
     - topic_metadata:
         name: /usv5/autonomous_active
         type: std_msgs/msg/Bool
@@ -116,7 +116,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_feb91e995ff9ebd09c0cb3d2aed18b11077585839fb5db80193b62d74528f6c9
-      message_count: 1414
+      message_count: 1391
     - topic_metadata:
         name: /tf
         type: tf2_msgs/msg/TFMessage
@@ -138,7 +138,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_e369d0f05a23ae52508854b66f6aa0437f3449d652e8cbf22d5abe85d020f087
-      message_count: 6143
+      message_count: 6030
     - topic_metadata:
         name: /usv5/experiment/reference
         type: nav_msgs/msg/Odometry
@@ -160,7 +160,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_3cc97dc7fb7502f8714462c526d369e35b603cfc34d946e3f2eda2766dfec6e0
-      message_count: 1351
+      message_count: 1350
     - topic_metadata:
         name: /tf_static
         type: tf2_msgs/msg/TFMessage
@@ -182,7 +182,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_e369d0f05a23ae52508854b66f6aa0437f3449d652e8cbf22d5abe85d020f087
-      message_count: 2
+      message_count: 1
     - topic_metadata:
         name: /usv5/pwm_out
         type: std_msgs/msg/Float32MultiArray
@@ -204,7 +204,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_0599f6f85b4bfca379873a0b4375a0aca022156bd2d7021275d116ed1fa8bfe0
-      message_count: 1425
+      message_count: 1391
     - topic_metadata:
         name: /usv5/camera_pose
         type: geometry_msgs/msg/PoseStamped
@@ -226,7 +226,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_10f3786d7d40fd2b54367835614bff85d4ad3b5dab62bf8bca0cc232d73b4cd8
-      message_count: 1174
+      message_count: 1196
     - topic_metadata:
         name: /usv5/experiment/markers
         type: visualization_msgs/msg/MarkerArray
@@ -248,7 +248,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_86cb8800b6fb05b5eff1abd7a56f62a5641d3ae9a1c29e78e67e704f1d067dcf
-      message_count: 76
+      message_count: 73
     - topic_metadata:
         name: /usv5/odometry/filtered
         type: nav_msgs/msg/Odometry
@@ -270,7 +270,7 @@ rosbag2_bagfile_information:
               nsec: 854775807
             avoid_ros_namespace_conventions: false
         type_description_hash: RIHS01_3cc97dc7fb7502f8714462c526d369e35b603cfc34d946e3f2eda2766dfec6e0
-      message_count: 2396
+      message_count: 2345
   compression_format: ""
   compression_mode: ""
   relative_file_paths:
@@ -278,9 +278,9 @@ rosbag2_bagfile_information:
   files:
     - path: bag_0.mcap
       starting_time:
-        nanoseconds_since_epoch: 1796786420123960336
+        nanoseconds_since_epoch: 1796788611829737975
       duration:
-        nanoseconds: 47943466972
-      message_count: 21412
+        nanoseconds: 46891885561
+      message_count: 20944
   custom_data: ~
   ros_distro: jazzy
