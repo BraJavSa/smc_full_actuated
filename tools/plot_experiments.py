@@ -88,6 +88,67 @@ def fig_validation():
         print('validation window rmse', c, np.sqrt(((d[c + '_sim'] - d[c]) ** 2).mean()))
 
 
+def fig_campaign2(D):
+    """Full page width, one column per run: path (top) and, below, position error, heading error, sliding surfaces
+    and applied control actions."""
+    ks = list(D)
+    fig = plt.figure(figsize=(PAGEW, 7.6))
+    outer = fig.add_gridspec(2, 1, height_ratios=[1.75, 4.0], hspace=0.13)
+    gtop = outer[0].subgridspec(1, len(ks), wspace=0.12)
+    gbot = outer[1].subgridspec(4, len(ks), hspace=0.14, wspace=0.12)
+    L = 1.12 * max(max(np.abs(d['xd']).max(), np.abs(d['yd']).max()) for d in D.values())
+    c3 = st.MU[:3]
+    rows = (((('ex', r'$e_x$'), ('ey', r'$e_y$')), r'$e_x,\ e_y$ [m]'),
+            ((('epsi', r'$e_\psi$'),), r'$e_\psi$ [rad]'),
+            ((('su', r'$s_u$'), ('sv', r'$s_v$'), ('sr', r'$s_r$')), r'$s_u,\ s_v,\ s_r$ [m/s, rad/s]'),
+            ((('Tu', r'$\tau_u$'), ('Tv', r'$\tau_v$'), ('Tr', r'$\tau_r$')), r'$\tau_u,\ \tau_v,\ \tau_r$ [N, N$\cdot$m]'))
+    lims = []
+    for series, _ in rows:
+        lo = min(min(D[k][c].min() for c, _ in series) for k in ks); hi = max(max(D[k][c].max() for c, _ in series) for k in ks)
+        pad = 0.06 * (hi - lo); lims.append((lo - pad, hi + pad))
+    top = None
+    for j, k in enumerate(ks):
+        d = D[k]; t = d['t']
+        ax = fig.add_subplot(gtop[0, j], sharey=top) if top is not None else fig.add_subplot(gtop[0, j])
+        top = top or ax
+        ax.plot(d['xd'], d['yd'], **st.REF_KW, label=r'$\eta_{d}$', zorder=3)
+        ax.plot(d['x'], d['y'], **st.VEH_KW, label=r'$\eta$', zorder=2)
+        ax.plot(d['x'][0], d['y'][0], 'o', color=st.LIGHTBLUE, mec='white', mew=0.5, ms=4, zorder=4)
+        ax.set_xlim(-L, L); ax.set_ylim(-L, L); ax.set_aspect('equal', adjustable='box')
+        ax.set_xticks([-3, 0, 3]); ax.set_yticks([-3, 0, 3])
+        ax.set_xlabel(r'$x$ [m]', labelpad=1)
+        if j == 0:
+            ax.set_ylabel(r'$y$ [m]')
+            ax.legend(loc='lower left', handlelength=2.2, borderpad=0.3)
+        else:
+            ax.tick_params(labelleft=False)
+        ax.text(0.5, 1.03, f'$T_{k[1]}$', transform=ax.transAxes, ha='center', va='bottom')
+        st.grid(ax)
+        prev = None
+        for i, (series, lab) in enumerate(rows):
+            a = fig.add_subplot(gbot[i, j], sharex=prev)
+            prev = a
+            a.axhline(0, color=st.LIMIT, lw=0.5, zorder=1)
+            for (c, cl), col in zip(series, c3 if len(series) > 1 else (st.TEAL,)):
+                a.plot(t, d[c], color=col, lw=0.8, label=cl, zorder=2)
+            a.set_ylim(*lims[i]); a.set_xlim(0, t[-1])
+            a.yaxis.set_major_locator(MaxNLocator(nbins=4))
+            if j == 0:
+                a.set_ylabel(lab)
+                a.legend(loc='upper right', ncol=len(series), handlelength=1.4, columnspacing=0.9, borderpad=0.3,
+                         fontsize=6.0)
+            else:
+                a.tick_params(labelleft=False)
+            if i < len(rows) - 1:
+                a.tick_params(labelbottom=False)
+            else:
+                a.set_xlabel('Time [s]')
+            st.grid(a)
+    fig.align_ylabels(fig.axes[:5])
+    fig.subplots_adjust(left=0.085, right=0.99, top=0.975, bottom=0.055)
+    save(fig, 'exp_campaign2')
+
+
 def fig_paths(D):
     fig, axes = plt.subplots(1, len(D), figsize=(COLW, 2.15), sharey=True)
     axes = np.atleast_1d(axes)
@@ -179,6 +240,7 @@ def main():
     fig_validation()
     D = {k: load(k) for k in RUNS}
     fig_paths(D)
+    fig_campaign2(D)
     for k, d in D.items():
         fig_states(k, d)
     fig_box(D)
