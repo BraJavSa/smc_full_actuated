@@ -165,7 +165,7 @@ def states(run='traj_T1'):
 def disturbance():
     """Full-width figure, rows = DOF (u, v, r), columns = D1..D3: disturbance delta and its estimate -w."""
     fig, axes = plt.subplots(3, 3, figsize=(7.16, 3.6), sharex='col', sharey='row')
-    rows = (('u', r'$\dot u\ [\mathrm{m/s^2}]$', 0.38), ('v', r'$\dot v\ [\mathrm{m/s^2}]$', 0.38),
+    rows = (('u', r'$\dot u\ [\mathrm{m/s^2}]$', 0.75), ('v', r'$\dot v\ [\mathrm{m/s^2}]$', 0.75),
             ('r', r'$\dot r\ [\mathrm{rad/s^2}]$', 0.65))
     for j, D in enumerate(('D1', 'D2', 'D3')):
         d = load(f'dist_{D}')
@@ -197,8 +197,8 @@ def dist_errors():
         t = d['t']
         axes[0, j].text(0.5, 1.03, rf'$T_{{{D[1]}d}}$', transform=axes[0, j].transAxes, ha='center', va='bottom')
         ax = axes[0, j]
-        ax.semilogy(t, 1000 * np.maximum(np.hypot(d['ex'], d['ey']), 1e-9), color=st.ORANGE, lw=0.9)
-        ax.set_ylim(1e-3, 1e3)
+        ax.semilogy(t, np.maximum(np.hypot(d['ex'], d['ey']), 1e-12), color=st.ORANGE, lw=0.9)
+        ax.set_ylim(1e-6, 1e0)
         ax = axes[1, j]
         ax.semilogy(t, np.maximum(np.abs(d['epsi']), 1e-12), color=st.LIGHTBLUE, lw=0.9)
         ax.set_ylim(1e-7, 1e0)
@@ -211,7 +211,7 @@ def dist_errors():
             a.set_xlim(0, t[-1])
             st.grid(a)
         axes[2, j].set_xlabel(r'Time [s]')
-    axes[0, 0].set_ylabel(r'$\|(e_x,e_y)\|$ [mm]')
+    axes[0, 0].set_ylabel(r'$\|(e_x,e_y)\|$ [m]')
     axes[1, 0].set_ylabel(r'$|e_\psi|$ [rad]')
     axes[2, 0].set_ylabel(r'$s_i$')
     h = [Line2D([], [], color=c, lw=0.9) for c in st.MU[:3]]

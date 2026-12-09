@@ -114,17 +114,18 @@ E0 = np.array([-0.4, 0.3, -0.35])            # initial pose offset [m, m, rad]
 DURATION = PERIOD
 
 
-FD = 7.0                                      # disturbance amplitude [N]
+# amplitudes [N]: largest forces that leave the thrusters margin to track T1-T3 (2026-12-09; 7, 7, 5 N before)
+FD1, FD2, FD3 = 11.0, 16.0, 6.0
 
 
 def disturbance(name, t):
     """Horizontal force in the inertial frame [N]."""
     if name == 'D1':                          # constant
-        F, ang = FD, np.radians(30.0)
+        F, ang = FD1, np.radians(30.0)
     elif name == 'D2':                        # low-frequency sine
-        F, ang = FD * np.sin(2 * np.pi * t / 40.0), np.radians(120.0)
+        F, ang = FD2 * np.sin(2 * np.pi * t / 40.0), np.radians(120.0)
     elif name == 'D3':                        # rotating direction (smooth, bounded rate; replaces the sawtooth)
-        F, ang = 5.0, np.radians(240.0) + 2 * np.pi * t / 60.0     # 7 N saturates the thrusters on T3
+        F, ang = FD3, np.radians(240.0) + 2 * np.pi * t / 60.0     # 7 N saturates the thrusters on T3
     else:
         return np.zeros(2)
     return F * np.array([np.cos(ang), np.sin(ang)])
